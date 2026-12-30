@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Belajar Alat Gerak Kamera</title>
+<meta name="claude:search" content="Belajar Alat Gerak Kamera: media pembelajaran interaktif satu layar untuk panel interaktif digital, dengan halaman pembuka berlogo sekolah yang distabilkan ring gimbal. Model 3D gimbal 3 sumbu, tripod fluid head, slider, dolly dan jib bisa digerakkan dan dibongkar, dengan monitor kamera yang menampilkan hasil gambar. Latihan sembilan gerakan kamera sinematik: pan, tilt, truck, paralaks, dolly, crane, arc, dutch roll dan handheld">
+<link href="fonts/archivo.css" rel="stylesheet">
+<style>
+/* VOICE: lantai studio film sekolah yang tenang dan jelas, untuk siswa SMK di layar PID
+   IDEA: set syuting: alat gerak kamera di depan subjek, monitor menunjukkan hasil gerakannya
+   PICTURE: gimbal, tripod, slider, dolly dan jib 3D yang bisa digerakkan, dibongkar dan dilihat hasilnya
+   COLOUR and TYPE: abu studio, hitam alat, merah REC, hijau logo dan jalur gerak; Archivo
+   LAYOUT: satu layar tanpa scroll: bilah judul, panggung 3D, panel kontrol di kanan */
+:root{color-scheme:light dark;--bg:light-dark(#eceae6,#141517);--panel:light-dark(#fff,#1d1f22);--ink:light-dark(#17181a,#ecebe8);--mute:light-dark(#5b5d61,#a4a6aa);--line:light-dark(#d8d5cf,#2f3236);--s1:light-dark(#ffffff,#3a3d42);--s2:light-dark(#d3d0c9,#141518);--acc:#d23a2a;--green:#8dc63f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button,input{font:inherit;color:inherit}
+button{touch-action:manipulation}
+button:focus-visible,input:focus-visible,canvas:focus-visible,svg:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (min-width:1700px){body{font-size:18px}}
+@media (max-width:900px){body{overflow:auto}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.splash{position:fixed;inset:0;z-index:50;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:5vw;padding:6vh 7vw;color:#f2f1ee;
+ background:radial-gradient(circle at 28% 48%,rgba(141,198,63,.28),transparent 42%),radial-gradient(circle at 85% 10%,rgba(210,58,42,.18),transparent 40%),rgba(12,13,15,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:opacity .7s,visibility .7s}
+.splash.gone{opacity:0;visibility:hidden}
+.spAu{position:absolute;top:16px;right:16px;display:flex;gap:8px}
+.spAu button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#f2f1ee;font-weight:600;font-size:15px;cursor:pointer}
+.spAu button[aria-pressed=false],.bar button[aria-pressed=false].bMus,.bar button[aria-pressed=false].bSfx{opacity:.65}
+.ringWrap{display:grid;place-items:center;gap:14px}
+#ringSvg{width:min(40vw,68vh);height:auto;filter:drop-shadow(0 30px 60px rgba(0,0,0,.55));touch-action:none;cursor:grab;border-radius:50%}
+#ringSvg:active{cursor:grabbing}
+.hint{margin:0;font-size:clamp(15px,1.2vw,19px);color:#cfd0cc;text-align:center}
+.hint b{display:inline-block;margin-left:8px;padding:4px 12px;border-radius:99px;background:var(--green);color:#10200a;font-variant-numeric:tabular-nums}
+.hint b.hot{background:#ff4a3a;color:#fff}.hint b.low{background:#ffc23d;color:#2a1d00}
+.sTxt .school{display:flex;align-items:center;gap:12px;font-size:clamp(17px,1.5vw,24px);font-weight:600;color:#b4de6e;margin:0 0 14px}
+.sTxt .school img{width:clamp(40px,3.4vw,56px);height:auto}
+.sTxt h2{font-size:clamp(38px,min(5vw,8.6vh),92px);line-height:1;font-weight:800;margin:0 0 18px;text-wrap:balance}
+.sTxt h2 span{color:var(--green)}
+.sTxt .lead{font-size:clamp(17px,1.5vw,24px);line-height:1.45;color:#cfd0cc;margin:0 0 22px;max-width:34em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 clamp(16px,3vh,30px);padding:0;list-style:none}
+.chips li{padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-weight:600;font-size:clamp(14px,1.1vw,18px)}
+#start{min-height:clamp(60px,6vh,80px);padding:0 clamp(28px,3vw,48px);border:0;border-radius:99px;background:var(--green);color:#10200a;font-weight:800;font-size:clamp(20px,1.7vw,28px);cursor:pointer;box-shadow:0 12px 30px rgba(141,198,63,.35);transition:transform .15s}
+#start:active{transform:scale(.97)}
+.credit{margin:clamp(14px,3vh,30px) 0 0;font-size:clamp(15px,1.2vw,19px);color:#a7a9a6}
+.credit b{color:#f2f1ee;font-weight:800}
+@media (max-width:900px),(orientation:portrait){.splash{grid-template-columns:1fr;gap:3vh;padding:5vh 7vw;align-content:center;overflow:auto}#ringSvg{width:min(62vw,40vh)}.spAu{position:static;justify-content:center}}
+</style>
+<section class="splash" id="splash" aria-label="Halaman pembuka">
+  <div class="spAu"><button class="bMus" aria-pressed="true">Musik nyala</button><button class="bSfx" aria-pressed="true">Efek suara nyala</button></div>
+  <div class="ringWrap">
+    <svg id="ringSvg" viewBox="-130 -130 260 260" tabindex="0" role="slider" aria-label="Ring gimbal: putar untuk menggoyang, logo tetap tegak" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0">
+      <defs>
+        <radialGradient id="glare" cx="35%" cy="28%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#9fd0ff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+        <path id="tp" d="M0,-117 A117,117 0 1,1 -0.1,-117"/>
+      </defs>
+      <circle r="128" fill="#16171a"/>
+      <circle r="100" fill="#0b0c0e"/>
+      <g id="mot">
+        <circle r="92" fill="none" stroke="#2a2d32" stroke-width="10" stroke-dasharray="3 5"/>
+        <g font-family="Archivo,sans-serif" font-size="8.5" font-weight="800" fill="#0b0c0e" text-anchor="middle">
+          <g transform="rotate(0)"><circle cy="-92" r="9" fill="#8dc63f"/><text y="-89">PAN</text></g>
+          <g transform="rotate(120)"><circle cy="-92" r="9" fill="#ffc23d"/><text y="-89">TILT</text></g>
+          <g transform="rotate(240)"><circle cy="-92" r="9" fill="#ff6a55"/><text y="-89">ROLL</text></g>
+        </g>
+      </g>
+      <g id="logoG">
+        <image href="logo.png" x="-62" y="-61" width="124" height="122" opacity=".95"/>
+        <line x1="-80" y1="0" x2="-66" y2="0" stroke="#8dc63f" stroke-width="3" stroke-linecap="round"/><line x1="66" y1="0" x2="80" y2="0" stroke="#8dc63f" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <circle r="98" fill="url(#glare)" pointer-events="none"/>
+      <g id="ring">
+        <circle r="116" fill="none" stroke="#1d1f23" stroke-width="22"/>
+        <circle r="104" fill="none" stroke="#0e0f11" stroke-width="10"/>
+        <circle r="127" fill="none" stroke="#3a3d43" stroke-width="2"/>
+        <g id="ticks"></g>
+        <polygon points="0,-128 -4,-121 4,-121" fill="#ff4a3a"/>
+        <text font-family="Archivo,sans-serif" font-size="9.5" font-weight="600" fill="#b4de6e" letter-spacing="1.2"><textPath href="#tp">Gimbal · Pan · Tilt · Roll · Tripod · Slider · Dolly · Jib · Kamera BC7 ·</textPath></text>
+      </g>
+    </svg>
+    <p class="hint">Putar ring: gimbal menjaga logo tetap tegak <b id="gnum">Goyang 0° · logo 0°</b></p>
+  </div>
+  <div class="sTxt">
+    <p class="school"><img src="logo.png" alt="">SMK Negeri 7 Surakarta</p>
+    <h2>Belajar Alat Gerak <span>Kamera</span></h2>
+    <p class="lead">Media pembelajaran interaktif kamera dan sinematografi. Kenali gimbal, tripod, slider, dolly dan jib, gerakkan sendiri, lalu lihat hasil gambarnya di monitor kamera.</p>
+    <ul class="chips"><li>Gimbal 3 sumbu</li><li>Tripod fluid head</li><li>Slider dan dolly</li><li>Jib / crane</li><li>9 gerakan kamera</li></ul>
+    <button id="start">Mulai belajar</button>
+    <p class="credit">Dikembangkan oleh <b>Noves Hendiansa</b></p>
+  </div>
+</section>
+
+<style>
+.bar{display:flex;align-items:center;gap:12px;height:64px;padding:0 14px}
+.bar img{width:42px;height:auto}
+.bar h1{font-size:clamp(19px,1.6vw,26px);font-weight:800;line-height:1.1;margin:0}
+.bar .who{font-size:14px;color:var(--mute);line-height:1.2}
+.bar .sp{flex:1}
+.bar button{white-space:nowrap;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:15px;cursor:pointer}
+@media (max-width:1100px){.bar .who{display:none}}@media (max-width:760px){.bar .bSfx,.bar #fs{display:none}.bar button{padding:0 10px}}
+</style>
+<header class="bar">
+  <img src="logo.png" alt="Logo SMK Negeri 7 Surakarta">
+  <div><h1>Belajar Alat Gerak Kamera</h1><div class="who">SMK Negeri 7 Surakarta · Noves Hendiansa</div></div>
+  <span class="sp"></span>
+  <button class="bMus" aria-pressed="true">Musik nyala</button>
+  <button class="bSfx" aria-pressed="true">Efek suara nyala</button>
+  <button id="home">Beranda</button>
+  <button id="fs">Layar penuh</button>
+</header>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,28vw,450px);gap:12px;height:calc(100dvh - 64px);padding:0 12px 12px}
+.stage{position:relative;height:100%;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#2c2f35,#0e0f12 75%)}
+.stage .views button,.stage .views label{background:rgba(30,32,35,.88);color:#ecebe8;border-color:rgba(255,255,255,.12)}
+#loading{color:#a4a6aa}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-weight:600;text-align:center;padding:20px}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;pointer-events:auto;border:0;cursor:pointer;font:600 14px/1 Archivo,sans-serif;padding:8px 12px;border-radius:99px;background:rgba(18,19,21,.84);color:#fff;white-space:nowrap;transform:translate(-50%,calc(-100% - 8px));transition:opacity .25s}
+.lbl::after{content:"";position:absolute;left:50%;bottom:-8px;width:2px;height:8px;margin-left:-1px;background:rgba(18,19,21,.84)}
+.lbl.on{background:var(--acc)}.lbl.on::after{background:var(--acc)}
+.info{position:absolute;top:12px;left:12px;width:min(430px,calc(100% - 24px));padding:14px 52px 16px 16px;border-radius:14px;background:light-dark(rgba(255,255,255,.92),rgba(28,30,33,.92));box-shadow:0 8px 24px rgba(0,0,0,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.info[hidden]{display:none}
+#infoT{font-size:clamp(19px,1.5vw,24px);font-weight:800;line-height:1.15;margin:0 0 6px}
+#infoX{margin:0;font-size:clamp(15px,1.05vw,18px);line-height:1.45}
+#infoClose{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;border-radius:99px;background:transparent;font-size:24px;line-height:1;cursor:pointer;color:var(--mute)}
+.views{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px}
+.views button,.views label{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid rgba(0,0,0,.12);background:light-dark(rgba(255,255,255,.9),rgba(30,32,35,.9));font-weight:600;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.views label{margin-left:auto}
+.v3d{position:absolute;inset:0;pointer-events:none}
+.pipbox{margin-top:auto;flex:none}
+.pip{position:relative;width:100%;aspect-ratio:16/9;z-index:30;background:#0e0f12;overflow:hidden;border:3px solid #111214;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:none;
+ background-image:linear-gradient(to right,transparent calc(33.33% - .5px),rgba(255,255,255,.28) 33.33%,transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.28) 66.66%,transparent calc(66.66% + .5px)),linear-gradient(to bottom,transparent calc(33.33% - .5px),rgba(255,255,255,.28) 33.33%,transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.28) 66.66%,transparent calc(66.66% + .5px))}
+.pip span{position:absolute;font:800 13px/1 Archivo,sans-serif;color:#fff;text-shadow:0 1px 3px #000;padding:6px 8px}
+.pip .rec{left:4px;top:4px;color:#ff4a3a}.pip .rec::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff4a3a;margin-right:5px;vertical-align:-1px}
+.pip .pl{right:4px;top:4px}.pip .pv{left:4px;bottom:4px;font-weight:600}
+.pip.big{position:fixed;left:var(--bx);top:var(--by);width:var(--bw);height:var(--bh);aspect-ratio:auto}
+#pipc{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pip span,.pip .pipBtn{z-index:2}
+.pip.big span{font-size:16px}
+.pipBtn{position:absolute;right:8px;bottom:8px;pointer-events:auto;min-height:40px;padding:0 14px;border:0;border-radius:99px;background:rgba(0,0,0,.65);color:#fff;font:800 14px Archivo,sans-serif;cursor:pointer}
+.pip .pl{right:4px;top:4px}
+.views input{width:20px;height:20px;accent-color:var(--acc)}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr);height:auto}.stage{height:clamp(380px,64vh,620px)}.views label{margin-left:0}}
+</style>
+<main class="lab">
+<section class="stage" id="stage" aria-label="Model 3D alat gerak kamera">
+  <canvas id="gl"></canvas>
+  <div class="v3d" id="v3d"></div>
+  <div id="labels"></div>
+  <div id="loading">Memuat model 3D…</div>
+  <div class="info" id="info" aria-live="polite">
+    <p id="infoT">Alat gerak kamera</p>
+    <p id="infoX">Alat-alat ini menopang dan menggerakkan kamera supaya gambar stabil dan gerakannya halus. Pilih alat di panel kanan, gerakkan dengan slider, lalu lihat hasilnya di Monitor kamera.</p>
+    <button id="infoClose" aria-label="Tutup penjelasan">×</button>
+  </div>
+  <div class="views" role="group" aria-label="Sudut pandang">
+    <button data-v="utama">Utama</button><button data-v="dekat">Dekat</button><button data-v="operator">Operator</button><button data-v="adegan">Adegan</button>
+    <label><input type="checkbox" id="showLbl" checked> Label</label>
+  </div>
+</section>
+
+<style>
+.panel{height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px}
+.card h2{font-size:14px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tg{min-height:48px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:15px;cursor:pointer;text-align:left;line-height:1.2}
+.grid4 .tg{text-align:center;padding:6px 4px;font-size:14.5px}
+.tg[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tg:disabled{opacity:.45;cursor:not-allowed}
+.tg.wide{grid-column:1/-1}
+.row{display:grid;grid-template-columns:5em minmax(0,1fr) 4.6em;align-items:center;gap:8px;min-height:46px}
+.row b{font-weight:600;font-size:15px}
+.row output{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:40px;accent-color:var(--acc)}
+.patRow{display:flex;align-items:center;gap:6px;min-height:44px;flex-wrap:wrap}
+.patRow .lb{font-size:15px;font-weight:600;margin-right:4px}
+.chipb{min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:14px;cursor:pointer}
+.chipb[aria-pressed=true]{background:#2f8a3e;border-color:#2f8a3e;color:#fff}
+.vf{margin-top:6px;border-radius:12px;overflow:hidden;background:#0b0c0d}
+#pp{display:block;width:100%;height:auto;aspect-ratio:640/300;max-height:24vh;object-fit:contain;background:#0b0c0d;touch-action:none;cursor:crosshair}
+.vbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px 8px;color:#e9ebe6;font-weight:800;font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}
+.vbar .rt{text-align:right;min-width:4.2em}
+.ledw{display:grid;gap:4px}
+.led{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;align-items:end}
+.led i{height:12px;border-radius:2px;background:#26282b;transition:background .08s,box-shadow .08s}
+.led i.g{background:#7ee05a;box-shadow:0 0 8px #7ee05a}
+.led i.a{background:#ffc23d;box-shadow:0 0 8px #ffc23d}
+.led i.r{background:#ff4a3a;box-shadow:0 0 8px #ff4a3a}
+.led.clip i:last-child{animation:blink .4s steps(1) infinite;background:#ff4a3a}
+@keyframes blink{50%{background:#26282b;box-shadow:none}}
+.scale{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#8d9095}
+.hintp{margin:8px 0 0;font-size:15px;font-weight:600;min-height:1.5em}
+.play{margin-top:10px;width:100%;min-height:54px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:800;font-size:18px;cursor:pointer}
+.play[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--panel);border:1px solid var(--line);flex:none}
+.tabs button{min-height:48px;border:0;border-radius:10px;background:transparent;font-weight:800;font-size:15px;cursor:pointer;line-height:1.15}
+.tabs button[aria-selected=true]{background:var(--acc);color:#fff}
+.tabp{display:flex;flex-direction:column;gap:10px}.tabp[hidden]{display:none}
+.mt{margin-top:8px}
+.seg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:44px}.seg .lb{font-size:15px;font-weight:600;margin-right:4px}
+#moves .tg{text-align:center;font-size:14.5px}
+.playrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:end}.playrow .play{margin-top:10px}
+.vsel{display:flex;gap:4px;padding:4px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}.vsel .chipb{min-height:44px;border:0;padding:0 12px}
+.grid3 .tg{font-size:14px;padding:6px 8px}
+.eqrow{display:grid;grid-template-columns:repeat(3,minmax(0,64px)) minmax(0,1fr);gap:8px;align-items:center;margin:4px 0 2px}
+.knob{display:grid;justify-items:center;gap:0;cursor:ns-resize;touch-action:none;border-radius:12px;padding:2px 0}
+.knob svg{width:58px;height:58px}
+.knob .kf{fill:light-dark(#2b2d31,#3a3d42);stroke:light-dark(#111,#000);stroke-width:2}
+.knob .kp{fill:#fff}
+.knob .ka{fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round}
+.knob b{font-size:14px;font-weight:800;line-height:1.1}
+.knob output{font-size:13px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+#eqc{width:100%;height:auto;aspect-ratio:320/150;border-radius:10px;background:#0b0c0d}
+.tb{min-height:46px;border-radius:10px;border:1px dashed var(--mute);background:transparent;font-weight:800;font-size:15px;cursor:pointer}
+.stat{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{padding:7px 12px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-size:14px;font-weight:600}
+.pill.ok{background:#2f8a3e;border-color:#2f8a3e;color:#fff}.pill.bad{background:#b3261e;border-color:#b3261e;color:#fff}.pill.warn{background:#ffc23d;border-color:#ffc23d;color:#2a1d00}
+@media (min-width:901px) and (max-height:760px){.card h2{display:none}}
+@media (min-width:901px) and (max-height:860px){.seg{min-height:40px}#moves .tg,.tg{min-height:42px}.tabs button{min-height:40px!important}.play{min-height:46px;margin-top:6px}.knob svg{width:48px;height:48px}.tb{min-height:40px}.knob svg{width:44px;height:44px}.play{min-height:46px!important;margin-top:6px!important}.eqrow{margin:2px 0 0}.stat{margin-top:6px}.note{display:none}#pp{max-height:22vh}.tabs button{min-height:44px}.panel,.tabp{gap:8px}.vbar{padding:6px 10px}.row{min-height:40px}input[type=range]{height:34px}.tg{min-height:44px}.card{padding:10px 12px 12px}.play{min-height:48px;margin-top:8px}.hintp{margin-top:6px}}
+</style>
+<aside class="panel">
+  <div class="tabs" role="tablist" aria-label="Mode belajar"><button role="tab" data-tab="a" aria-selected="true">Kenali alat</button><button role="tab" data-tab="b" aria-selected="false">Latihan gerakan kamera</button></div>
+  <div id="tabA" class="tabp">
+    <div class="card">
+      <h2>Pilih alat</h2>
+      <div class="grid3">
+        <button class="tg" data-dev="gimbal" aria-pressed="true">Gimbal</button>
+        <button class="tg" data-dev="tripod" aria-pressed="false">Tripod</button>
+        <button class="tg" data-dev="slider" aria-pressed="false">Slider</button>
+        <button class="tg" data-dev="dolly" aria-pressed="false">Dolly</button>
+        <button class="tg" data-dev="jib" aria-pressed="false">Jib / crane</button>
+        <button class="tg" id="bExp" aria-pressed="false">Bongkar alat</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2 id="ctlTitle">Gerakkan gimbal</h2>
+      <div id="ctls"></div>
+      <div class="grid2 mt" id="ctlTg"></div>
+      <p class="note" id="ctlNote"></p>
+    </div>
+  </div>
+  <div id="tabB" class="tabp" hidden>
+    <div class="card">
+      <h2>Pilih gerakan kamera</h2>
+      <div class="grid3" id="moves"></div>
+    </div>
+    <div class="card">
+      <h2>Atur cara bergerak</h2>
+      <div class="seg" role="group" aria-label="Kecepatan"><span class="lb">Kecepatan</span><button class="chipb" data-spd="6" aria-pressed="false">Lambat</button><button class="chipb" data-spd="3.8" aria-pressed="true">Sedang</button><button class="chipb" data-spd="2" aria-pressed="false">Cepat</button></div>
+      <div class="grid2 mt"><button class="tg" id="bEase" aria-pressed="true">Halus (ease in/out)</button><button class="tg" id="bStab" aria-pressed="true">Stabilizer gimbal</button></div>
+      <button class="play" id="bPlay" data-l="Mulai gerakan" aria-pressed="false">Mulai gerakan</button>
+      <p class="note" id="mvNote">Perhatikan Monitor kamera: bagaimana subjek dan latar berubah selama gerakan.</p>
+    </div>
+  </div>
+  <div class="pipbox"><div class="pip" id="pip" aria-label="Monitor kamera"><canvas id="pipc"></canvas><span class="rec">REC</span><span class="pl">Monitor kamera</span><span class="pv" id="pipVal"></span><button class="pipBtn" id="pipBig" aria-pressed="false">Perbesar</button></div></div>
+</aside>
+</main>
+
+<script src="lib/three.min.js"></script>
+<script>
+/* Pustaka 3D dimuat dari folder lib (offline). Bila folder lib kosong, otomatis memakai CDN saat online. */
+(function(){var cdn='https://cdn.jsdelivr.net/npm/three@0.147.0/',loc=!!window.THREE,
+f=[['build/three.min.js','three.min.js'],['examples/js/controls/OrbitControls.js','OrbitControls.js'],['examples/js/geometries/RoundedBoxGeometry.js','RoundedBoxGeometry.js'],['examples/js/environments/RoomEnvironment.js','RoomEnvironment.js']];
+for(var i=loc?1:0;i<f.length;i++)document.write('<script src="'+(loc?'lib/'+f[i][1]:cdn+f[i][0])+'"><\/script>');})();
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const cl0=x=>Math.max(0,Math.min(1,x));
+const fmt=(v,d=1)=>(v<0?'−':'')+Math.abs(v).toFixed(d).replace('.',',');
+/* ===== audio: musik latar + efek suara + suara uji (Web Audio, tanpa file) ===== */
+const AU={ctx:null,mas:null,mus:null,sfx:null,nb:null,musicOn:true,sfxOn:true,timer:null,stopT:null,next:0,step:0,vol:.5};
+try{const p=JSON.parse(localStorage.getItem('gerak-audio')||'{}');if(p.m===false)AU.musicOn=false;if(p.s===false)AU.sfxOn=false;}catch(e){}
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function auInit(){if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return;}
+ const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+ try{const c=AU.ctx=new C(),mas=AU.mas=c.createGain();mas.gain.value=.9;mas.connect(c.destination);
+  AU.mus=c.createGain();AU.mus.gain.value=0;AU.mus.connect(mas);
+  const dl=c.createDelay(1),fb=c.createGain(),lp=c.createBiquadFilter();dl.delayTime.value=.36;fb.gain.value=.33;lp.type='lowpass';lp.frequency.value=2200;
+  AU.mus.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(mas);
+  AU.sfx=c.createGain();AU.sfx.gain.value=.6;AU.sfx.connect(mas);
+  AU.nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=AU.nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  if(AU.musicOn)musicStart();}catch(e){AU.ctx=null;}}
+function tone(dest,f,t,dur,type,vol,att=.01,cut){const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ let n=o;if(cut){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=cut;o.connect(fl);n=fl;}n.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.05);return o;}
+function noise(t,dur,vol,freq,q=1){const c=AU.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.nb;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(AU.sfx);s.start(t,Math.random()*.5);s.stop(t+dur+.02);}
+const BEAT=60/92/2,PROG=[[48,55,60,64,67],[45,52,57,60,64],[53,57,60,65,69],[55,59,62,67,71]],PAT=[0,2,1,3,2,4,1,3,0,2,1,4,3,2,1,4];
+function musicTick(){const c=AU.ctx;while(AU.next<c.currentTime+.25){const s=AU.step,t=AU.next,ch=PROG[Math.floor(s/16)%4],pos=s%16;
+ if(pos===0){ch.slice(0,4).forEach((m,i)=>{tone(AU.mus,mtof(m),t,BEAT*16+.8,'sawtooth',.015,1.2,650).detune.value=i%2?7:-7;tone(AU.mus,mtof(m),t,BEAT*16+.8,'triangle',.026,1.0);});tone(AU.mus,mtof(ch[0]-12),t,BEAT*8,'sine',.12,.02);}
+ if(pos===8)tone(AU.mus,mtof(ch[0]-12),t,BEAT*8,'sine',.1,.02);
+ if(pos%4===2)noise(t,.05,.03,6000,1);
+ if(!(s%64>=56&&pos%2))tone(AU.mus,mtof(ch[PAT[pos]]+12),t,BEAT*2.5,'triangle',.038,.005,2600);
+ AU.step++;AU.next+=BEAT;}}
+function musicVol(v){AU.vol=v;if(!AU.ctx||!AU.musicOn)return;const t=AU.ctx.currentTime;AU.mus.gain.cancelScheduledValues(t);AU.mus.gain.setValueAtTime(AU.mus.gain.value,t);AU.mus.gain.linearRampToValueAtTime(v,t+1.0);}
+function musicStart(){if(!AU.ctx)return;clearTimeout(AU.stopT);if(!AU.timer){AU.next=AU.ctx.currentTime+.1;AU.step=0;AU.timer=setInterval(musicTick,50);}musicVol(AU.vol);}
+function musicStop(){if(!AU.ctx)return;const t=AU.ctx.currentTime;AU.mus.gain.cancelScheduledValues(t);AU.mus.gain.setValueAtTime(AU.mus.gain.value,t);AU.mus.gain.linearRampToValueAtTime(0,t+.6);
+ clearTimeout(AU.stopT);AU.stopT=setTimeout(()=>{clearInterval(AU.timer);AU.timer=null;},700);}
+function sfx(k){if(!AU.ctx||!AU.sfxOn)return;const t=AU.ctx.currentTime,S=AU.sfx;let o;
+ switch(k){
+  case 'click':tone(S,1500,t,.05,'triangle',.12,.002);noise(t,.02,.15,4000,2);break;
+  case 'mount':o=tone(S,180,t,.25,'sine',.35,.003);o.frequency.exponentialRampToValueAtTime(70,t+.2);noise(t,.06,.25,1800,1.5);noise(t+.09,.04,.18,3000,3);break;
+  case 'unmount':noise(t,.25,.12,1200,.7);o=tone(S,300,t,.2,'sine',.12,.01);o.frequency.exponentialRampToValueAtTime(600,t+.18);break;
+  case 'tick':noise(t,.015,.18,5200,4);break;
+  case 'detent':noise(t,.02,.22,3200,6);tone(S,2400,t,.02,'square',.03,.001);break;
+  case 'plug':noise(t,.03,.4,2600,2);noise(t+.06,.03,.5,3400,3);tone(S,120,t+.06,.1,'sine',.3,.002);break;
+  case 'pop':o=tone(S,90,t,.18,'sine',.5,.002);o.frequency.exponentialRampToValueAtTime(40,t+.15);break;
+  case 'start':[523,659,784,1047].forEach((f,i)=>tone(S,f,t+i*.08,.35,'triangle',.12,.005));break;
+ }}
+function saveAu(){try{localStorage.setItem('gerak-audio',JSON.stringify({m:AU.musicOn,s:AU.sfxOn}));}catch(e){}}
+function auBtns(){$$('.bMus').forEach(b=>{b.setAttribute('aria-pressed',AU.musicOn);b.textContent=AU.musicOn?'Musik nyala':'Musik mati';});
+ $$('.bSfx').forEach(b=>{b.setAttribute('aria-pressed',AU.sfxOn);b.textContent=AU.sfxOn?'Efek suara nyala':'Efek suara mati';});}
+auBtns();
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,auInit,{capture:true}));
+$$('.bMus').forEach(b=>b.addEventListener('click',()=>{auInit();AU.musicOn=!AU.musicOn;AU.musicOn?musicStart():musicStop();auBtns();saveAu();}));
+$$('.bSfx').forEach(b=>b.addEventListener('click',()=>{auInit();AU.sfxOn=!AU.sfxOn;auBtns();saveAu();sfx('click');}));
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.matches('#start,.bMus,.bSfx,.play'))return;
+ if(b.classList.contains('tg')){setTimeout(()=>sfx(b.getAttribute('aria-pressed')==='true'?'mount':'unmount'),0);return;}
+ sfx('click');});
+let tickT=0;document.addEventListener('input',e=>{if(e.target.type!=='range')return;const n=performance.now();if(n-tickT>35){tickT=n;sfx('tick');}});
+document.addEventListener('change',e=>{if(e.target.type==='checkbox')sfx('click');});
+
+
+/* ===== suara gerak: motor gimbal, roda rel, fluid head ===== */
+const MV={on:false};
+function moveSndInit(){if(!AU.ctx||MV.on)return;const c=AU.ctx;MV.on=true;
+ MV.o=c.createOscillator();MV.o.type='sawtooth';MV.o.frequency.value=220;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;MV.og=c.createGain();MV.og.gain.value=0;MV.o.connect(lp);lp.connect(MV.og);MV.og.connect(AU.sfx);
+ const n=c.createBufferSource();n.buffer=AU.nb;n.loop=true;MV.bp=c.createBiquadFilter();MV.bp.type='bandpass';MV.bp.frequency.value=900;MV.bp.Q.value=.8;MV.ng=c.createGain();MV.ng.gain.value=0;n.connect(MV.bp);MV.bp.connect(MV.ng);MV.ng.connect(AU.sfx);
+ MV.o.start();n.start();}
+function moveSnd(v,type){if(!AU.ctx||AU.ctx.state!=='running')return;moveSndInit();const t=AU.ctx.currentTime,g=AU.sfxOn&&!splashOn?Math.min(1,v):0,motor=type==='gimbal';
+ MV.og.gain.setTargetAtTime(motor?g*.05:0,t,.06);MV.o.frequency.setTargetAtTime(170+g*260,t,.08);
+ MV.ng.gain.setTargetAtTime(motor?g*.02:g*(type==='tripod'?.05:.12),t,.08);MV.bp.frequency.setTargetAtTime(type==='tripod'?420:type==='jib'?600:1100,t,.1);}
+
+/* ===== penjelasan ===== */
+const INFO={
+ gimbal:['Gimbal 3 sumbu','Penstabil elektronik dengan tiga motor (pan, tilt, roll) dan sensor gerak (IMU). Saat tangan bergoyang, motor langsung memutar ke arah berlawanan sehingga kamera tetap stabil. Cocok untuk shot berjalan, mengikuti subjek, dan gerakan halus tanpa rel.'],
+ g_handle:['Handle (pegangan)','Pegangan berisi baterai dan sensor yang membaca goyangan tangan. Pegang dengan dua tangan dan tekuk lutut sedikit saat berjalan agar langkah tidak terasa.'],
+ g_ctrl:['Tombol, joystick, dan layar','Joystick menggerakkan pan dan tilt dengan halus, tombol mode memilih follow, lock, atau FPV, dan tombol merah untuk merekam. Layar kecil menunjukkan baterai dan mode.'],
+ g_pan:['Motor pan','Memutar kamera ke kiri dan kanan pada sumbu vertikal. Dalam mode follow, motor ini mengikuti arah tangan dengan halus.'],
+ g_roll:['Motor roll','Menjaga horizon tetap datar pada sumbu depan-belakang. Bisa juga dipakai untuk dutch angle atau putaran 360°.'],
+ g_tilt:['Motor tilt','Mendongakkan atau menundukkan kamera pada sumbu samping.'],
+ g_arm:['Lengan gimbal','Lengan penghubung antar motor. Posisinya digeser untuk menyeimbangkan (balancing) kamera sebelum gimbal dinyalakan.'],
+ g_plate:['Plat dudukan kamera','Quick release plate. Geser kamera sampai seimbang: saat motor mati, kamera tidak jatuh ke depan atau ke belakang.'],
+ g_batt:['Baterai di dalam handle','Sel baterai lithium (biasanya tipe 18650) yang memberi listrik ke ketiga motor dan sensor. Isi penuh sebelum syuting; motor bekerja lebih keras jika kamera tidak seimbang.'],
+ g_stator:['Stator (kumparan tembaga)','Bagian motor yang diam. Kumparan tembaga dialiri listrik bergantian sehingga muncul medan magnet yang berputar. Inilah yang menarik rotor.'],
+ g_rotor:['Rotor dengan magnet','Tutup motor yang berputar. Di dalamnya ada magnet berkutub utara (merah) dan selatan (biru) bergantian yang ditarik oleh medan magnet stator. Motor tanpa sikat (brushless) ini bergerak sangat halus dan tanpa suara.'],
+ g_enc:['Encoder (sensor sudut)','Papan kecil di bawah motor yang membaca posisi rotor setiap saat, sehingga prosesor tahu seberapa jauh motor sudah berputar.'],
+ g_imu:['Sensor IMU','Sensor gyroskop dan akselerometer di dekat kamera. Ia merasakan kemiringan dan goyangan ribuan kali per detik, lalu prosesor memerintahkan motor memutar ke arah sebaliknya. Inilah inti cara kerja gimbal.'],
+ t_drag:['Cakram drag dan fluida','Cakram logam bertumpuk dengan cairan kental (fluida) di antaranya. Saat kepala di-pan, cakram bergesekan dengan cairan sehingga geraknya berat dan halus, tidak tersentak. Kenop drag mengatur seberapa berat.'],
+ t_spring:['Pegas counterbalance','Pegas di dalam kepala tilt yang menahan berat kamera. Saat kamera menunduk atau mendongak, pegas mendorong balik sehingga kamera tetap diam di sudut mana pun walau gagang dilepas.'],
+ t_spread:['Spreader','Penahan di lantai yang menghubungkan ketiga kaki agar tidak melebar sendiri. Membuat tripod jauh lebih kokoh, terutama di lantai licin.'],
+ s_belt:['Sabuk bergigi dan pulley','Sabuk karet bergigi yang melingkar di dua roda gigi (pulley) di ujung rel. Carriage terikat ke sabuk, jadi memutar engkol atau motor akan menarik carriage dengan kecepatan tetap.'],
+ s_bear:['Roda bearing','Roda kecil beralur (V-bearing) yang menjepit rel dari atas dan samping. Bearing membuat carriage meluncur ringan dan tidak goyang.'],
+ j_bearing:['Bearing putar','Cincin berisi bola-bola baja di dalam pivot. Bola-bola ini membuat lengan jib berputar (swing) dengan ringan dan halus.'],
+ cam:['Kamera','Kamera yang dipasang di alat. Hasil gambarnya tampil di Monitor kamera di pojok kanan bawah.'],
+ tripod:['Tripod video','Penyangga tiga kaki dengan fluid head. Kamera diam dan stabil, dan gerakan pan serta tilt halus karena kepala tripod berisi cairan peredam. Alat paling dasar untuk wawancara, siaran, dan shot statis.'],
+ t_leg:['Kaki tripod','Tiga kaki teleskopik yang bisa dipanjangkan. Buka kaki selebar mungkin di permukaan rata agar tidak goyang. Panjangkan bagian atas dulu karena paling kokoh.'],
+ t_lock:['Pengunci kaki','Klip atau putaran untuk mengunci panjang kaki. Kunci semua sebelum memasang kamera.'],
+ t_feet:['Kaki karet','Ujung karet agar tripod tidak licin dan tidak merusak lantai. Di tanah atau rumput bisa diganti paku (spike).'],
+ t_spider:['Spider dan bowl','Tempat ketiga kaki bertemu. Bowl 75 atau 100 mm dipakai untuk meratakan kepala tripod dengan cepat.'],
+ t_column:['Center column','Tiang tengah untuk menambah tinggi sedikit. Jangan dinaikkan terlalu tinggi karena tripod jadi kurang stabil.'],
+ t_bubble:['Bubble level (waterpass)','Gelembung untuk memastikan kepala tripod rata. Kalau tidak rata, horizon akan miring ketika kamera di-pan.'],
+ t_head:['Fluid head','Kepala tripod berisi cairan kental sehingga pan dan tilt bergerak halus tanpa sentakan. Ada pengatur drag (berat-ringan) dan pengunci pan dan tilt.'],
+ t_panbar:['Pan bar (gagang)','Gagang untuk menggerakkan pan dan tilt. Pegang ujungnya, mulai pelan, jaga kecepatan tetap, lalu berhenti perlahan.'],
+ t_plate:['Quick release plate','Plat yang dibaut ke kamera agar cepat dipasang dan dilepas dari kepala tripod. Geser maju-mundur untuk menyeimbangkan.'],
+ slider:['Slider kamera','Rel pendek (60–120 cm) tempat kamera digeser ke samping atau maju-mundur dengan halus. Menghasilkan paralaks: benda dekat bergerak lebih cepat daripada latar, sehingga gambar terasa tiga dimensi.'],
+ s_rail:['Rel slider','Dua batang aluminium atau karbon sebagai jalur carriage. Harus lurus dan rata, periksa dengan bubble level.'],
+ s_car:['Carriage','Dudukan beroda bearing yang meluncur di rel. Kepala kecil dan kamera dipasang di atasnya.'],
+ s_crank:['Engkol dan sabuk','Penggerak sabuk (belt) agar carriage bergerak dengan kecepatan tetap. Slider bermotor bisa diprogram untuk timelapse.'],
+ s_leg:['Kaki slider','Kaki yang bisa diatur tingginya. Slider panjang biasanya dipasang di atas dua tripod atau stand.'],
+ dolly:['Dolly dan track','Kereta beroda di atas rel untuk mendekat (dolly in) atau menjauh (dolly out) dari subjek. Berbeda dengan zoom: dolly memindahkan kamera sehingga perspektif dan latar ikut berubah.'],
+ d_track:['Rel (track)','Rel lurus atau melengkung yang dipasang rata di lantai. Pakai ganjal agar rel datar dan sambungannya rapat.'],
+ d_cart:['Platform dolly','Kereta dengan roda yang menjepit rel. Didorong oleh dolly grip dengan kecepatan stabil.'],
+ d_wheel:['Roda','Roda bearing atau karet berpasangan di setiap sudut supaya dolly meluncur tanpa getaran.'],
+ d_riser:['Riser (tiang)','Penyangga untuk mengatur tinggi kamera di atas dolly.'],
+ d_handle:['Gagang dorong','Tempat dolly grip mendorong dan mengerem dolly. Latih awalan dan berhenti yang lembut.'],
+ jib:['Jib / crane','Lengan panjang dengan pemberat di belakang. Kamera di ujung depan bisa naik-turun (boom) dan berputar (swing) melewati jarak yang tidak bisa dicapai tripod. Cocok untuk shot pembuka, konser, dan reveal.'],
+ j_arm:['Lengan jib','Lengan panjang dari aluminium atau karbon. Makin panjang, makin tinggi jangkauannya, tetapi butuh pemberat lebih banyak.'],
+ j_cw:['Pemberat (counterweight)','Beban di ujung belakang untuk menyeimbangkan kamera di depan. Lengan yang seimbang terasa ringan didorong dan tidak jatuh saat dilepas.'],
+ j_pivot:['Pivot (titik putar)','Sambungan di atas tripod yang memungkinkan lengan naik-turun dan berputar.'],
+ j_base:['Tripod jib','Tripod berat dan lebar khusus jib. Pasang di lantai rata dan beri pemberat di kakinya bila perlu.'],
+ j_rod:['Batang paralel','Batang sejajar lengan yang menjaga kamera tetap datar saat lengan naik-turun (sistem paralelogram).'],
+ j_head:['Kepala kamera jib','Dudukan kamera di ujung lengan. Pada jib besar dipakai remote head bermotor untuk pan dan tilt dari bawah.'],
+ subject:['Subjek','Orang yang direkam. Perhatikan bagaimana posisinya di Monitor kamera berubah untuk setiap gerakan kamera.'],
+ monitor:['Monitor kamera','Gambar dari kamera yang sedang dipakai. Garis bantu rule of thirds membantu menyusun komposisi.']
+};
+let sel='';
+function show(k,t,x){const d=INFO[k]||[t,x];$('#info').hidden=false;$('#infoT').textContent=t||d[0];$('#infoX').textContent=x||d[1];sel=k;}
+$('#infoClose').addEventListener('click',()=>{$('#info').hidden=true;});
+
+/* ===== halaman pembuka: ring gimbal menstabilkan logo ===== */
+let splashOn=true;const sp=$('#splash'),svg=$('#ringSvg'),ringG=$('#ring'),motG=$('#mot'),logoG=$('#logoG');
+$('#ticks').innerHTML=Array.from({length:72},(_,i)=>{const a=i*Math.PI/36,l=i%6?4:9,f=v=>v.toFixed(2);return `<line x1="${f(109*Math.sin(a))}" y1="${f(-109*Math.cos(a))}" x2="${f((109-l)*Math.sin(a))}" y2="${f(-(109-l)*Math.cos(a))}" stroke="#6a6d73" stroke-width="1"/>`}).join('');
+let ringA=0,userA=0,lastTouch=-9,lastDet=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function drawRing(a){ringG.setAttribute('transform','rotate('+a.toFixed(1)+')');motG.setAttribute('transform','rotate('+(-a*.6).toFixed(1)+')');
+ const jit=Math.abs(a)>3?(Math.sin(performance.now()/37)*.25):0;logoG.setAttribute('transform','rotate('+jit.toFixed(2)+')');
+ const d=Math.round(a);$('#gnum').textContent='Goyang '+(d>0?'+':d<0?'−':'')+Math.abs(d)+'° · logo 0°';svg.setAttribute('aria-valuenow',d);svg.setAttribute('aria-valuetext',$('#gnum').textContent);}
+function splashLoop(){if(!splashOn)return;const t=performance.now()/1000;
+ if(t-lastTouch>2.5&&!RM){userA*=.97;ringA=userA+24*Math.sin(t*1.3)+7*Math.sin(t*3.7+1);}else ringA=userA;
+ drawRing(ringA);requestAnimationFrame(splashLoop);}
+let drag=null;
+svg.addEventListener('pointerdown',e=>{const b=svg.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;drag={cx,cy,a:Math.atan2(e.clientY-cy,e.clientX-cx)};userA=ringA;lastTouch=performance.now()/1000;svg.setPointerCapture(e.pointerId);});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const a=Math.atan2(e.clientY-drag.cy,e.clientX-drag.cx);let d=(a-drag.a)*180/Math.PI;if(d>180)d-=360;if(d<-180)d+=360;drag.a=a;
+ userA=Math.max(-180,Math.min(180,userA+d));lastTouch=performance.now()/1000;const k=Math.floor(userA/12);if(k!==lastDet){lastDet=k;sfx('detent');}});
+const endDrag=()=>{drag=null;};svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
+svg.addEventListener('wheel',e=>{e.preventDefault();userA=Math.max(-180,Math.min(180,ringA+(e.deltaY>0?-12:12)));lastTouch=performance.now()/1000;sfx('detent');},{passive:false});
+svg.addEventListener('keydown',e=>{const d={ArrowRight:12,ArrowUp:12,ArrowLeft:-12,ArrowDown:-12}[e.key];if(d){e.preventDefault();userA=Math.max(-180,Math.min(180,ringA+d));lastTouch=performance.now()/1000;sfx('detent');}});
+splashLoop();
+$('#start').addEventListener('click',()=>{auInit();sfx('start');musicVol(.22);sp.classList.add('gone');splashOn=false;const d=document.documentElement;try{if(d.requestFullscreen&&!document.fullscreenElement)d.requestFullscreen().catch(()=>{});}catch(e){}});
+$('#home').addEventListener('click',()=>{musicVol(.5);stopMove();sp.classList.remove('gone');splashOn=true;splashLoop();});
+$('#fs').addEventListener('click',()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{$('#fs').textContent='Layar penuh tidak tersedia';});}catch(e){$('#fs').textContent='Layar penuh tidak tersedia';}});
+document.addEventListener('fullscreenchange',()=>{$('#fs').textContent=document.fullscreenElement?'Keluar layar penuh':'Layar penuh';});
+
+/* ===== alat, kontrol, dan gerakan ===== */
+const DEVN={gimbal:'gimbal',tripod:'tripod',slider:'slider',dolly:'dolly',jib:'jib'};
+const S={dev:'gimbal',exp:0,tabB:false,spd:3.8,ease:1,stab:1,ver:0,
+ v:{gimbal:{pan:0,tilt:0,roll:0,stab:1,shake:0,walk:0},tripod:{pan:0,tilt:0,h:140},slider:{x:0,pan:0,lock:0},dolly:{z:80,pan:0},jib:{boom:10,swing:0,tilt:-8}}};
+const DEF=JSON.parse(JSON.stringify(S.v));
+const CTRL={
+ gimbal:{t:'Gerakkan gimbal',r:[['pan','Pan',-180,180,'°','g_pan'],['tilt','Tilt',-90,60,'°','g_tilt'],['roll','Roll',-45,45,'°','g_roll']],g:[['stab','Stabilizer'],['shake','Goyang tangan']],
+  n:'Nyalakan Goyang tangan, lalu matikan Stabilizer untuk melihat bedanya di Monitor kamera.'},
+ tripod:{t:'Gerakkan tripod',r:[['pan','Pan',-180,180,'°','t_head'],['tilt','Tilt',-60,60,'°','t_head'],['h','Tinggi',100,170,' cm','t_leg']],g:[],n:'Tinggi kamera setara mata subjek (sekitar 150–160 cm) memberi kesan netral.'},
+ slider:{t:'Gerakkan slider',r:[['x','Posisi',-35,35,' cm','s_car'],['pan','Pan',-60,60,'°','s_car']],g:[['lock','Kunci ke subjek']],n:'Kunci ke subjek membuat kamera terus mengarah ke subjek saat bergeser, sehingga latar bergerak berlawanan (paralaks).'},
+ dolly:{t:'Gerakkan dolly',r:[['z','Posisi',-140,120,'','d_cart'],['pan','Pan',-45,45,'°','d_cart']],g:[],n:'Geser posisi untuk dolly in dan dolly out. Bandingkan ukuran subjek dan latar di monitor.'},
+ jib:{t:'Gerakkan jib',r:[['boom','Naik-turun',-30,40,'°','j_arm'],['swing','Putar',-60,60,'°','j_pivot'],['tilt','Tilt kamera',-40,30,'°','j_head']],g:[],n:'Saat jib naik, tundukkan kamera (tilt) agar subjek tetap di dalam frame.'}};
+const fmtV=(k,v,u)=>k==='z'?((v+320)/100).toFixed(1).replace('.',',')+' m':(v>0&&u==='°'?'+':'')+(v<0?'−':'')+Math.abs(Math.round(v))+u;
+let hook={dev:()=>{},go:()=>{}};
+function buildCtl(){const d=S.dev,c=CTRL[d],V=S.v[d];$('#ctlTitle').textContent=c.t;$('#ctlNote').textContent=c.n;
+ $('#ctls').innerHTML=c.r.map(([k,l,mn,mx,u])=>`<div class="row"><b>${l}</b><input type="range" id="c_${k}" min="${mn}" max="${mx}" step="1" value="${Math.round(V[k])}" aria-label="${l}"><output id="o_${k}">${fmtV(k,V[k],u)}</output></div>`).join('');
+ $('#ctlTg').innerHTML=c.g.map(([k,l])=>`<button class="tg" data-ct="${k}" aria-pressed="${!!V[k]}">${l}</button>`).join('');$('#ctlTg').hidden=!c.g.length;
+ c.r.forEach(([k,l,mn,mx,u,inf])=>{const el=$('#c_'+k);el.addEventListener('input',()=>{V[k]=+el.value;$('#o_'+k).textContent=fmtV(k,V[k],u);S.ver++;if(sel!==inf)show(inf);});
+  el.addEventListener('pointerdown',()=>{if(S.mv)stopMove();});});
+ $$('#ctlTg [data-ct]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.ct;V[k]=V[k]?0:1;b.setAttribute('aria-pressed',!!V[k]);syncLock();S.ver++;
+  if(k==='stab')show('gimbal',V[k]?'Stabilizer menyala':'Stabilizer mati',V[k]?'Motor gimbal melawan goyangan tangan, sehingga kamera tetap stabil.':'Motor terkunci: kamera ikut bergoyang bersama tangan, seperti merekam handheld tanpa gimbal.');
+  if(k==='shake')show('g_handle',V[k]?'Goyang tangan':'Tangan diam',V[k]?'Handle bergoyang seperti dipegang sambil berjalan. Lihat Monitor kamera: dengan stabilizer, gambar tetap tenang.':'Handle diam.');
+  if(k==='lock')show('slider',V[k]?'Kunci ke subjek':'Tanpa kunci',V[k]?'Kamera berputar otomatis agar subjek tetap di tengah. Latar bergerak berlawanan arah: inilah paralaks.':'Kamera bergeser lurus. Subjek ikut bergeser di dalam frame.');}));syncLock();}
+function syncLock(){const p=$('#c_pan');if(p&&S.dev==='slider'){p.disabled=!!S.v.slider.lock;}}
+function setDev(d,silent){if(S.dev!==d){S.dev=d;S.ver++;}$$('[data-dev]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dev===d));buildCtl();hook.dev(d);if(!silent){show(d);hook.go('utama');}}
+$$('[data-dev]').forEach(b=>b.addEventListener('click',()=>{stopMove();setDev(b.dataset.dev);}));
+$('#bExp').addEventListener('click',()=>{S.exp=S.exp?0:1;$('#bExp').setAttribute('aria-pressed',!!S.exp);S.ver++;hook.go('utama');if(S.exp)show(S.dev,'Alat dibongkar','Bagian-bagian alat dipisahkan. Sentuh setiap bagian atau labelnya untuk melihat fungsinya. Tekan lagi untuk merakit.');});
+
+const MOVES=[
+ {k:'pan',n:'Pan',d:'tripod',f:p=>({pan:-35+70*p,tilt:0,h:140}),i:'Kamera berputar ke kiri atau kanan di tempat, seperti kepala menoleh. Untuk mengikuti subjek yang berjalan atau menunjukkan luasnya lokasi. Mulai pelan, kecepatan tetap, berhenti lembut.'},
+ {k:'tilt',n:'Tilt',d:'tripod',f:p=>({tilt:-18+32*p,pan:0,h:140}),i:'Kamera mendongak atau menunduk di tempat. Untuk menunjukkan tinggi bangunan atau reveal dari kaki ke wajah subjek.'},
+ {k:'truck',n:'Truck / slide',d:'slider',f:p=>({x:-35+70*p,lock:0,pan:0}),i:'Kamera bergeser ke samping sejajar subjek. Memberi kesan mengiringi subjek atau memperlihatkan detail satu per satu.'},
+ {k:'parallax',n:'Paralaks',d:'slider',f:p=>({x:-35+70*p,lock:1}),i:'Kamera bergeser sambil terus mengarah ke subjek. Latar bergerak berlawanan arah dan subjek tetap di tengah. Hasilnya terasa sinematik dan tiga dimensi.'},
+ {k:'dolly',n:'Dolly in / out',d:'dolly',f:p=>({z:110-230*p,pan:0}),i:'Kamera mendekat atau menjauh dari subjek. Dolly in membangun ketegangan atau memusatkan emosi, dolly out memberi kesan menjauh atau penutup. Berbeda dengan zoom, latar ikut berubah perspektifnya.'},
+ {k:'boom',n:'Crane up / down',d:'jib',f:p=>({boom:-15+45*p,swing:0,tilt:-6-16*p}),i:'Kamera naik atau turun dengan jib. Crane up sering dipakai untuk pembuka atau penutup adegan yang memperlihatkan suasana.'},
+ {k:'arc',n:'Arc (memutar)',d:'jib',f:p=>({swing:-35+70*p,boom:12,tilt:-14}),i:'Kamera bergerak melingkar di sekitar subjek. Memberi kesan dramatis dan memperlihatkan subjek dari berbagai sisi.'},
+ {k:'roll',n:'Roll / dutch',d:'gimbal',f:p=>({roll:-20+40*p,pan:0,tilt:-4,shake:0,walk:0}),i:'Kamera dimiringkan pada sumbu lensa. Dutch angle menimbulkan kesan tidak stabil, tegang, atau aneh. Pakai secukupnya.'},
+ {k:'hand',n:'Handheld jalan',d:'gimbal',f:p=>({walk:p,shake:1,pan:0,tilt:-3,roll:0}),i:'Kamera dibawa berjalan mendekati subjek. Matikan dan nyalakan Stabilizer gimbal untuk membandingkan: tanpa stabilizer gambar bergoyang, dengan stabilizer goyangan diredam.'}];
+$('#moves').innerHTML=MOVES.map(m=>`<button class="tg" data-mv="${m.k}" aria-pressed="false">${m.n}</button>`).join('');
+let mvT=0;
+function selMove(k){const m=MOVES.find(x=>x.k===k);S.mv=null;$$('[data-mv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mv===k));S.sel=m;setDev(m.d,true);Object.assign(S.v[m.d],m.f(0));if(m.d==='gimbal')S.v.gimbal.stab=S.stab;S.ver++;show(m.k,m.n,m.i);hook.go(m.k==='hand'?'adegan':'utama');$('#mvNote').textContent='Alat: '+DEVN[m.d]+'. Tekan Mulai gerakan dan perhatikan Monitor kamera.';}
+function startMove(){if(!S.sel)selMove('pan');S.mv=S.sel;mvT=0;$('#bPlay').setAttribute('aria-pressed',true);$('#bPlay').textContent='Hentikan';}
+function stopMove(){S.mv=null;$('#bPlay').setAttribute('aria-pressed',false);$('#bPlay').textContent=$('#bPlay').dataset.l;}
+$$('[data-mv]').forEach(b=>b.addEventListener('click',()=>{selMove(b.dataset.mv);}));
+$('#bPlay').addEventListener('click',()=>{sfx('click');S.mv?stopMove():startMove();});
+$$('[data-spd]').forEach(b=>b.addEventListener('click',()=>{S.spd=+b.dataset.spd;$$('[data-spd]').forEach(x=>x.setAttribute('aria-pressed',x===b));}));
+$('#bEase').addEventListener('click',()=>{S.ease=S.ease?0:1;$('#bEase').setAttribute('aria-pressed',!!S.ease);show('pan',S.ease?'Gerakan halus':'Gerakan kaku',S.ease?'Gerakan mulai pelan, lalu cepat, lalu melambat sebelum berhenti (ease in, ease out). Begini gerakan kamera yang enak ditonton.':'Gerakan langsung cepat dan berhenti mendadak. Perhatikan sentakannya di monitor: inilah yang harus dihindari operator kamera.');});
+$('#bStab').addEventListener('click',()=>{S.stab=S.stab?0:1;S.v.gimbal.stab=S.stab;$('#bStab').setAttribute('aria-pressed',!!S.stab);S.ver++;});
+$$('.tabs [role=tab]').forEach(b=>b.addEventListener('click',()=>{S.tabB=b.dataset.tab==='b';$$('.tabs [role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));$('#tabA').hidden=S.tabB;$('#tabB').hidden=!S.tabB;stopMove();
+ if(S.exp){S.exp=0;$('#bExp').setAttribute('aria-pressed',false);}
+ if(S.tabB){if(!S.sel)selMove('pan');else selMove(S.sel.k);show('monitor','Latihan gerakan kamera','Pilih gerakan, atur kecepatan dan kehalusan, lalu tekan Mulai gerakan. Bandingkan hasilnya di Monitor kamera.');}
+ else{const v=S.v.gimbal;v.walk=0;v.shake=0;buildCtl();show(S.dev);hook.go('utama');}S.ver++;}));
+buildCtl();
+function pipPlace(){const p=$('#pip');if(!p.classList.contains('big'))return;const sr=$('#stage').getBoundingClientRect(),w=Math.min(sr.width*.62,(sr.height-80)*16/9),hh=w*9/16;
+ p.style.setProperty('--bx',sr.right-12-w+'px');p.style.setProperty('--by',sr.bottom-66-hh+'px');p.style.setProperty('--bw',w+'px');p.style.setProperty('--bh',hh+'px');}
+addEventListener('resize',pipPlace);
+$('#pipBig').addEventListener('click',e=>{const p=$('#pip'),on=!p.classList.contains('big');p.classList.toggle('big',on);pipPlace();e.currentTarget.textContent=on?'Perkecil':'Perbesar';e.currentTarget.setAttribute('aria-pressed',on);});
+
+/* ===== loop: animasi gerakan, label monitor, suara gerak ===== */
+let prevV=JSON.stringify(S.v),prevT=performance.now();
+const ease=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+function tick(){const now=performance.now(),dt=Math.min(.05,(now-prevT)/1000);prevT=now;
+ if(S.mv){mvT+=dt;const ph=(mvT/S.spd)%2;let p=ph<1?ph:2-ph;p=S.ease?ease(p):p;const m=S.mv;Object.assign(S.v[m.d],m.f(p));if(m.d==='gimbal')S.v.gimbal.stab=S.stab;S.ver++;}
+ const V=S.v[S.dev];let lab='';if(S.dev==='gimbal')lab=`Pan ${fmtV('pan',V.pan,'°')} · Tilt ${fmtV('tilt',V.tilt,'°')} · Roll ${fmtV('roll',V.roll,'°')}${V.shake?(V.stab?' · stabil':' · goyang!'):''}`;
+ else if(S.dev==='tripod')lab=`Pan ${fmtV('pan',V.pan,'°')} · Tilt ${fmtV('tilt',V.tilt,'°')} · Tinggi ${Math.round(V.h)} cm`;
+ else if(S.dev==='slider')lab=`Posisi ${fmtV('x',V.x,' cm')}${V.lock?' · terkunci ke subjek':''}`;
+ else if(S.dev==='dolly')lab=`Jarak ke subjek ${fmtV('z',V.z,'')}`;else lab=`Boom ${fmtV('boom',V.boom,'°')} · Putar ${fmtV('swing',V.swing,'°')}`;
+ $('#pipVal').textContent=lab;
+ if(S.mv&&!S.tabB){}
+ if(!S.tabB&&S.ver){CTRL[S.dev].r.forEach(([k,,, ,u])=>{const el=$('#c_'+k);if(el&&document.activeElement!==el&&Math.round(+el.value)!==Math.round(V[k])){el.value=Math.round(V[k]);$('#o_'+k).textContent=fmtV(k,V[k],u);}});}
+ const cur=JSON.stringify(S.v);let vel=0;if(cur!==prevV){const a=JSON.parse(prevV),b=S.v;for(const d in b)for(const k in b[d])if(k!=='shake'&&k!=='stab'&&k!=='lock')vel+=Math.abs((b[d][k]-(a[d][k]||0)));prevV=cur;}
+ moveSnd(vel/(dt*60+1e-3)*.25,S.dev);
+ requestAnimationFrame(tick);}
+requestAnimationFrame(tick);
+
+if(!window.THREE||!THREE.OrbitControls){$('#loading').textContent='Mesin 3D belum tersedia. Pastikan folder lib berisi 4 file, lalu muat ulang halaman.';}
+else init();
+
+function init(){
+if(THREE.ColorManagement)THREE.ColorManagement.legacyMode=false;
+const stage=$('#stage'),cv=$('#gl'),pipEl=$('#pip'),v3d=$('#v3d');
+const Rd=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+Rd.setPixelRatio(Math.min(devicePixelRatio,2));Rd.outputEncoding=THREE.sRGBEncoding;Rd.toneMapping=THREE.ACESFilmicToneMapping;Rd.toneMappingExposure=.95;
+Rd.shadowMap.enabled=true;Rd.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x0e0f12,900,2400);
+if(THREE.RoomEnvironment){const pm=new THREE.PMREMGenerator(Rd);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;}
+const cam=new THREE.PerspectiveCamera(35,1,1,5000);cam.position.set(62,152,72);
+const pR=new THREE.WebGLRenderer({canvas:$('#pipc'),antialias:true});pR.setPixelRatio(Math.min(devicePixelRatio,2));pR.outputEncoding=THREE.sRGBEncoding;pR.toneMapping=THREE.ACESFilmicToneMapping;pR.toneMappingExposure=.95;pR.shadowMap.enabled=true;pR.shadowMap.type=THREE.PCFSoftShadowMap;pR.setClearColor(0x0e0f12,1);
+const headL=new THREE.PointLight(0xdfe8ff,.55,700,1.5);cam.add(headL);scene.add(cam);
+const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.target.set(0,128,0);ctl.minDistance=12;ctl.maxDistance=1300;ctl.maxPolarAngle=Math.PI*.495;
+/* cahaya studio: key, fill, rim, practical */
+const sun=new THREE.DirectionalLight(0xfff3e6,1.15);sun.position.set(240,460,300);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-420,right:420,top:420,bottom:-420,near:10,far:1500});sun.shadow.bias=-.0004;sun.shadow.normalBias=.4;
+const sT=new THREE.Object3D();sT.position.set(0,0,-150);scene.add(sT);sun.target=sT;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0x8a96b0,0x1a1612,.35));
+const key=new THREE.SpotLight(0xffe6c8,2.2,900,.42,.6,1);key.position.set(-180,300,-60);key.target.position.set(0,110,-320);scene.add(key,key.target);
+const rim=new THREE.SpotLight(0x7fb4ff,2.4,700,.5,.7,1);rim.position.set(150,260,-520);rim.target.position.set(0,120,-320);scene.add(rim,rim.target);
+const prac=new THREE.PointLight(0xffb060,1.4,380,2);prac.position.set(132,158,-300);scene.add(prac);
+
+function tex(w,h,draw,srgb=true,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
+ if(rx!==1||ry!==1){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);}return t;}
+const noiseT=tex(256,256,(g,w,h)=>{const d=g.createImageData(w,h);for(let i=0;i<d.data.length;i+=4){const v=100+Math.random()*110;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0)},false,3,3);
+const weaveT=tex(128,128,(g)=>{g.fillStyle='#1d1e21';g.fillRect(0,0,128,128);for(let y=0;y<128;y+=16)for(let x=0;x<128;x+=16){const o=((x+y)/16)%2;g.fillStyle=o?'#2c2e33':'#232428';g.fillRect(x+1,y+1,14,14);g.fillStyle='rgba(255,255,255,.06)';o?g.fillRect(x+2,y+3,12,3):g.fillRect(x+3,y+2,3,12);}},true,6,6);
+const knurlT=tex(64,64,(g)=>{g.fillStyle='#777';g.fillRect(0,0,64,64);g.strokeStyle='#222';g.lineWidth=3;for(let i=-64;i<128;i+=8){g.beginPath();g.moveTo(i,0);g.lineTo(i+64,64);g.stroke();g.beginPath();g.moveTo(i+64,0);g.lineTo(i,64);g.stroke();}},false,8,10);
+const brushT=tex(256,16,(g)=>{for(let x=0;x<256;x++){const v=150+Math.random()*80|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(x,0,1,16);}},false,1,6);
+const copperT=tex(64,64,(g)=>{for(let y=0;y<64;y+=4){g.fillStyle=y%8?'#c9773f':'#9b5428';g.fillRect(0,y,64,4);}},true,1,3);
+const pcbT=tex(128,128,(g)=>{g.fillStyle='#16543a';g.fillRect(0,0,128,128);g.strokeStyle='#d8b25a';g.lineWidth=1.4;for(let i=0;i<22;i++){g.beginPath();let x=Math.random()*128,y=Math.random()*128;g.moveTo(x,y);x+=Math.random()*50-25;g.lineTo(x,y);y+=Math.random()*50-25;g.lineTo(x,y);g.stroke();}g.fillStyle='#111';g.fillRect(44,44,40,40);g.fillStyle='#d8b25a';for(let i=0;i<8;i++){g.fillRect(40,46+i*5,4,2);g.fillRect(84,46+i*5,4,2);}});
+const beltT=tex(64,16,(g)=>{g.fillStyle='#111';g.fillRect(0,0,64,16);g.fillStyle='#2b2b2b';for(let x=0;x<64;x+=8)g.fillRect(x,0,4,16);},true,24,1);
+const rulerT=tex(256,32,(g)=>{g.fillStyle='#1f2023';g.fillRect(0,0,256,32);g.fillStyle='#d7d7d2';for(let x=0;x<256;x+=8){g.fillRect(x,0,1.5,x%40?8:15);}},true,2,1);
+const floorT=tex(512,512,(g)=>{g.fillStyle='#232427';g.fillRect(0,0,512,512);const d=g.getImageData(0,0,512,512);for(let i=0;i<d.data.length;i+=4){const n=(Math.random()-.5)*14;d.data[i]+=n;d.data[i+1]+=n;d.data[i+2]+=n;}g.putImageData(d,0,0);
+ g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=3;g.strokeRect(0,0,512,512);g.strokeStyle='rgba(255,255,255,.04)';g.lineWidth=1;g.strokeRect(2,2,508,508);},true,14,14);
+const slatT=tex(512,256,(g)=>{for(let x=0;x<512;x+=32){const v=38+Math.random()*14|0;g.fillStyle=`rgb(${v+18},${v+8},${v})`;g.fillRect(x,0,26,256);g.fillStyle='#0b0b0c';g.fillRect(x+26,0,6,256);
+ g.fillStyle='rgba(255,255,255,.05)';for(let y=0;y<256;y+=6)if(Math.random()<.5)g.fillRect(x+2,y,22,1);}},true,6,1);
+const posterT=i=>tex(256,340,(g)=>{const C=[['#e8b04a','#c2523d'],['#2f5d8a','#79b7d9'],['#3f8a4f','#cbe28a'],['#6d4c8e','#e48ab0'],['#d07a2e','#f5dc9a'],['#2a7a7a','#9fe0d0'],['#8a3f5a','#f0a07a'],['#4a5a70','#c9d4e8'],['#c2523d','#2b2b2b']][i];
+ g.fillStyle='#f3efe6';g.fillRect(0,0,256,340);g.fillStyle=C[0];g.fillRect(16,16,224,250);g.fillStyle=C[1];g.beginPath();g.arc(128,140,40+i*6,0,7);g.fill();g.fillRect(16,200-i*8,224,12);
+ g.fillStyle='#222';g.font='800 46px Archivo,sans-serif';g.textAlign='center';g.fillText(String(i+1),128,318);});
+const neonT=tex(1024,256,(g)=>{g.clearRect(0,0,1024,256);g.font='800 150px Archivo,sans-serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor='#7cff6a';g.shadowBlur=40;g.fillStyle='#c9ffb8';g.fillText('STUDIO BC7',512,130);g.shadowBlur=12;g.fillText('STUDIO BC7',512,130);});
+const SM=o=>new THREE.MeshStandardMaterial(o);
+const M={dark:SM({color:0x141416,roughness:.55,metalness:.3}),metal:SM({color:0xd3d4d7,metalness:1,roughness:.22}),alu:SM({color:0xb4b8be,metalness:.95,roughness:.32,roughnessMap:brushT}),anod:SM({color:0x2a2c31,metalness:.8,roughness:.35,roughnessMap:brushT}),
+ carbon:SM({map:weaveT,metalness:.35,roughness:.3}),rubber:SM({color:0x1a1a1b,roughness:.9,bumpMap:knurlT,bumpScale:.12}),red:SM({color:0xd23a2a,roughness:.35,metalness:.3}),
+ copper:SM({map:copperT,metalness:.9,roughness:.35}),magN:SM({color:0x8a2a24,metalness:.7,roughness:.3}),magS:SM({color:0x24408a,metalness:.7,roughness:.3}),pcb:SM({map:pcbT,roughness:.5}),chip:SM({color:0x0d0d0e,roughness:.3}),
+ gold:SM({color:0xd8b25a,metalness:1,roughness:.3}),glass:new THREE.MeshPhysicalMaterial({color:0x9fd0ff,roughness:.05,transparent:true,opacity:.4,clearcoat:1}),oil:new THREE.MeshPhysicalMaterial({color:0xf0b030,roughness:.1,transparent:true,opacity:.55,clearcoat:1}),
+ screen:new THREE.MeshBasicMaterial({color:0x35d0ff,toneMapped:false}),bubble:new THREE.MeshBasicMaterial({color:0x8dff7a,toneMapped:false}),batt:SM({color:0x2c6fb5,roughness:.4,metalness:.2}),
+ belt:SM({map:beltT,roughness:.8}),ruler:SM({map:rulerT,roughness:.5,metalness:.3}),wood:SM({color:0x6b4a32,roughness:.6,bumpMap:noiseT,bumpScale:.03}),spring:SM({color:0xc0c4c8,metalness:1,roughness:.25})};
+const add=(p,geo,mat,part,pos,rot)=>{const m=new THREE.Mesh(geo,mat);if(pos)m.position.set(...pos);if(rot)m.rotation.set(...rot);m.castShadow=m.receiveShadow=true;if(part)m.userData.part=part;p.add(m);return m;};
+const G=(p,pos,part)=>{const g=new THREE.Group();if(pos)g.position.set(...pos);if(part)g.userData.part=part;p.add(g);return g;};
+const RB=(w,h,d,r=.3)=>new THREE.RoundedBoxGeometry(w,h,d,4,Math.min(r,w/2-.01,h/2-.01,d/2-.01));
+const BX=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+const cyl=(rt,rb,len,seg=40,open=false)=>{const g=new THREE.CylinderGeometry(rt,rb,len,seg,1,open);g.rotateX(Math.PI/2);return g;};
+const cylY=(r,h,seg=40,rb,open=false)=>new THREE.CylinderGeometry(r,rb??r,h,seg,1,open);
+const cylX=(r,len,seg=40)=>{const g=new THREE.CylinderGeometry(r,r,len,seg);g.rotateZ(Math.PI/2);return g;};
+const tube=(pts,r,seg=60,rs=10)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>p.isVector3?p:new THREE.Vector3(...p))),seg,r,rs);
+const UP=new THREE.Vector3(0,1,0);
+function rod(p,a,b,r,mat,part){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),m=add(p,cylY(r,1,14),mat,part);m.scale.y=d.length();m.position.copy(A).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(UP,d.normalize());return m;}
+
+/* ===== set studio wawancara ===== */
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(3200,3200),SM({map:floorT,roughness:.75,metalness:.05}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const setG=new THREE.Group();scene.add(setG);
+slatT.repeat.set(10,1);add(setG,new THREE.PlaneGeometry(1900,380),SM({map:slatT,roughness:.75}),null,[0,190,-480]);
+add(setG,BX(1900,4,6),SM({color:0xffc070,emissive:0xffa040,emissiveIntensity:1.2}),null,[0,374,-476]);add(setG,BX(1900,3,6),SM({color:0xffc070,emissive:0xffa040,emissiveIntensity:.8}),null,[0,6,-476]);
+const neon=add(setG,new THREE.PlaneGeometry(240,60),new THREE.MeshBasicMaterial({map:neonT,transparent:true,toneMapped:false,depthWrite:false}),null,[0,300,-474]);neon.castShadow=false;
+[-420,-315,-210,210,315,420].forEach((x,i)=>{const fr=G(setG,[x,170,-474]);add(fr,BX(62,82,3),M.dark,null,[0,0,0]);add(fr,new THREE.PlaneGeometry(54,72),SM({map:posterT(i+(i>2?3:0)),roughness:.6}),null,[0,0,1.6]);});
+/* rak buku */
+{const sh=G(setG,[-250,0,-430]);add(sh,BX(120,200,34),SM({color:0x2a1d14,roughness:.7}),null,[0,100,0]);
+ const C=[0xc2523d,0x2f5d8a,0xe0b13a,0x3f8a4f,0x6d4c8e,0xd9d2c0,0x2a7a7a,0x8a3f5a];
+ for(let s=0;s<4;s++){add(sh,BX(112,2.4,30),SM({color:0x3a2a1e,roughness:.7}),null,[0,22+s*46,2]);let x=-52;while(x<50){const w=3+Math.random()*4,h=24+Math.random()*14;add(sh,RB(w,h,22,.6),SM({color:C[(Math.random()*8)|0],roughness:.7}),null,[x+w/2,23.2+s*46+h/2,4]);x+=w+.6;if(Math.random()<.07)x+=14;}}
+ add(sh,new THREE.SphereGeometry(6,20,14),SM({color:0xe8e2d6,roughness:.4}),null,[30,169,4]);}
+/* karpet, kursi, meja kecil */
+add(setG,cylY(150,.8,64),SM({color:0x5a2f2a,roughness:1,bumpMap:noiseT,bumpScale:.05}),null,[0,.4,-320]);
+const chair=G(setG,[0,0,-330]);{const fab=SM({color:0x3d4a5c,roughness:.95,bumpMap:noiseT,bumpScale:.04});
+ add(chair,RB(76,16,66,6),fab,'subject',[0,38,0]);add(chair,RB(76,52,16,6),fab,'subject',[0,72,-28]);[-34,34].forEach(x=>add(chair,RB(12,30,62,5),fab,'subject',[x,56,-2]));
+ [[-30,-24],[30,-24],[-30,24],[30,24]].forEach(q=>add(chair,cylY(1.8,30,12,1.2),M.wood,'subject',[q[0],15,q[1]]));}
+const tbl=G(setG,[96,0,-300]);add(tbl,cylY(26,3,40),M.wood,null,[0,52,0]);add(tbl,cylY(2.4,50,16),M.metal,null,[0,26,0]);add(tbl,cylY(14,2,32),M.metal,null,[0,1,0]);
+add(tbl,cylY(4,9,24,3.6),SM({color:0xf2efe8,roughness:.3}),null,[-6,58,4]);add(tbl,RB(18,3,13,.5),SM({color:0x2f5d8a,roughness:.6}),null,[8,55,-4]);add(tbl,RB(17,2.6,12,.5),SM({color:0xc2523d,roughness:.6}),null,[9,57.6,-3]);
+/* lampu berdiri */
+const lamp=G(setG,[140,0,-300]);add(lamp,cylY(15,3,32),M.dark,null,[0,1.5,0]);add(lamp,cylY(1.4,150,12),M.metal,null,[0,76,0]);
+add(lamp,cylY(11,24,32,15,true),SM({color:0xfff1d0,emissive:0xffcf80,emissiveIntensity:.9,side:THREE.DoubleSide,roughness:.9}),null,[0,158,0]);
+/* tanaman */
+const plant=G(setG,[-170,0,-300]);add(plant,cylY(17,34,32,13),SM({color:0xd8d2c4,roughness:.5}),null,[0,17,0]);add(plant,cylY(15.5,1,32),SM({color:0x3a2a1e,roughness:1}),null,[0,33,0]);
+{const lf=SM({color:0x2f6e35,roughness:.7,side:THREE.DoubleSide});for(let i=0;i<26;i++){const a=i*2.4,h=40+Math.random()*70,l=G(plant,[0,34,0]);l.rotation.y=a;
+ const stem=add(l,cylY(.5,h,6),SM({color:0x3d5a2a}),null,[0,h/2,0]);stem.rotation.z=.18+Math.random()*.3;
+ const leaf=add(l,new THREE.SphereGeometry(7,12,8),lf,null,[Math.sin(stem.rotation.z)*h*.98,h*.98,0]);leaf.scale.set(.35,1.4,.08);leaf.rotation.z=-.5-Math.random()*.6;}}
+/* subjek: presenter duduk di kursi */
+const subj=G(setG,[0,0,-330],'subject');
+{const skin=SM({color:0xb97d58,roughness:.55}),shirt=SM({color:0xf2efe8,roughness:.8}),jacket=SM({color:0x2f6e3e,roughness:.78,bumpMap:noiseT,bumpScale:.025}),pants=SM({color:0x252a36,roughness:.85,bumpMap:noiseT,bumpScale:.02}),
+  shoe=SM({color:0x1a120d,roughness:.35,metalness:.1}),hairM=SM({color:0x15100c,roughness:.7,bumpMap:noiseT,bumpScale:.08}),lip=SM({color:0x8a4e40,roughness:.5});
+ const cap=(r,l)=>new THREE.CapsuleGeometry(r,l,8,20);
+ const prof=[[0,0],[13,0],[15.5,4],[16.5,12],[17.5,22],[19.5,30],[20.5,34],[18,37],[9,39],[6,40],[0,40]].map(p=>new THREE.Vector2(p[0],p[1]));
+ const jk=add(subj,new THREE.LatheGeometry(prof,40),jacket,null,[0,64,-6]);jk.scale.set(1,1,.62);
+ const sv=add(subj,new THREE.CircleGeometry(5.5,3),shirt,null,[0,98,4.9]);sv.rotation.z=-Math.PI/2;sv.scale.set(1,1.6,1);
+ [-1,1].forEach(s=>{const lp=add(subj,BX(4,16,1),jacket,null,[s*4.6,95,5.2]);lp.rotation.z=s*.35;});
+ add(subj,cylY(5.2,9,24),skin,null,[0,107,-4]);add(subj,cylY(6.3,3,24,6.6,true),shirt,null,[0,103,-4]);
+ const head=G(subj,[0,121,-3.5]);add(head,new THREE.SphereGeometry(9,48,36),skin).scale.set(.86,1.08,.98);const jaw=add(head,new THREE.SphereGeometry(6.6,32,24),skin,null,[0,-4.8,1.9]);jaw.scale.set(1,.86,1);
+ const hr=add(head,new THREE.SphereGeometry(9.5,48,24,0,Math.PI*2,0,Math.PI*.5),hairM,null,[0,1.4,-.9]);hr.scale.set(.9,1.06,1.03);hr.rotation.x=-.28;add(head,new THREE.SphereGeometry(8.4,32,16),hairM,null,[0,1.4,-3]).scale.set(.98,1,.8);
+ [-1,1].forEach(s=>{const ear=add(head,new THREE.SphereGeometry(2,16,12),skin,null,[s*7.7,-.4,-.4]);ear.scale.set(.45,1,.75);
+  add(head,new THREE.SphereGeometry(1.05,20,14),SM({color:0xf3efe6,roughness:.15}),null,[s*2.9,.9,7.35]).scale.set(1.25,.85,.6);add(head,new THREE.SphereGeometry(.55,16,12),SM({color:0x2b1a10,roughness:.05}),null,[s*2.9,.9,7.85]);
+  const br=add(head,BX(3,.55,.8),hairM,null,[s*3,2.8,7.6]);br.rotation.z=s*-.1;});
+ const nose=add(head,new THREE.ConeGeometry(1.15,3.4,16),skin,null,[0,-1.2,8.5]);nose.rotation.x=Math.PI/2.3;add(head,new THREE.SphereGeometry(1.15,16,12),skin,null,[0,-2.6,8.7]);
+ const mo=add(head,new THREE.CapsuleGeometry(.45,2.6,4,10),lip,null,[0,-5.4,7.4]);mo.rotation.z=Math.PI/2;head.rotation.set(-.04,.14,0);
+ [-1,1].forEach(s=>{const sh=G(subj,[s*17.5,97,-6]);const ua=add(sh,cap(4.4,20),jacket,null,[s*2,-12,0]);ua.rotation.z=s*.1;
+  const el=G(subj,[s*20,74,-4]);const fa=add(el,cap(3.8,18),jacket,null,[0,0,11]);fa.rotation.x=Math.PI/2;add(el,cylY(3.3,2,16),shirt,null,[0,0,20.5],[Math.PI/2,0,0]);
+  const hd=add(el,RB(6,3,8,1.4),skin,null,[0,-.6,25]);add(el,cap(1,3.5),skin,null,[s*-2.6,-.4,24],[Math.PI/2,0,s*.5]);
+  const th=add(subj,cap(7,30),pants,null,[s*9,52,10]);th.rotation.x=Math.PI/2;const kn=add(subj,new THREE.SphereGeometry(7.2,20,14),pants,null,[s*9,51,27]);
+  const sn=add(subj,cap(5.4,34),pants,null,[s*9.4,28,30]);sn.rotation.x=.06;const sk=add(subj,cylY(4.6,4,16),SM({color:0x223,roughness:.9}),null,[s*9.6,9,31]);
+  const sho=add(subj,RB(9.5,6.5,22,3),shoe,null,[s*9.6,3.4,35]);add(subj,BX(9.7,1.2,22.2),SM({color:0x3a2a20,roughness:.6}),null,[s*9.6,.6,35]);});}
+const xm=G(setG,[0,.6,-252]);add(xm,BX(30,.3,3),M.red,'subject').rotation.y=.785;add(xm,BX(30,.3,3),M.red,'subject').rotation.y=-.785;
+
+/* ===== kamera kecil + kamera virtual monitor ===== */
+function makeCam(p){const g=G(p,null,'cam');add(g,RB(13,8,4.6,.9),SM({color:0x18181a,roughness:.5,metalness:.2}),null,[0,0,0]);add(g,RB(3.4,7.8,3.4,1),M.rubber,null,[-5.3,-.1,-2.2]);add(g,RB(4.6,1.9,4,.6),M.dark,null,[1,4.6,.2]);
+ add(g,cyl(3.1,3.1,7.5,40),M.dark,null,[1,-.3,-6]);add(g,cyl(3.25,3.25,2.4,40),M.rubber,null,[1,-.3,-4.6]);add(g,cyl(3.25,3.25,1.4,40),M.rubber,null,[1,-.3,-7.6]);add(g,new THREE.TorusGeometry(3.05,.12,8,40),M.red,null,[1,-.3,-9.4]);
+ add(g,new THREE.CircleGeometry(2.6,40),M.glass,null,[1,-.3,-9.8],[0,Math.PI,0]);add(g,cylY(.55,.5,16),M.red,null,[-5.3,4.2,-2.2]);add(g,new THREE.PlaneGeometry(7,4.5),M.screen,null,[1,0,2.32]);
+ add(g,cylY(.9,.6,24),M.anod,null,[-3,4.3,-.6]);add(g,BX(3,.4,2.4),M.metal,null,[1,5.7,.2]);
+ const vc=new THREE.PerspectiveCamera(42,16/9,2,4000);vc.position.set(1,-.3,-10);g.add(vc);return {g,vc};}
+
+/* ===== alat ===== */
+const D={};
+function dev(k){const g=G(scene,null,k);g.visible=k==='gimbal';D[k]={g,parts:[],c:k==='gimbal'?1:0};return D[k];}
+function part(d,key,ex,parent,pos){const g=G(parent||d.g,pos||null,key);g.userData.ex=new THREE.Vector3(...ex);g.userData.base=g.position.clone();d.parts.push(g);return g;}
+/* motor brushless: stator kumparan, rotor bermagnet, tutup, encoder. Dibangun di sumbu y lokal */
+function motor(d,parent,axis,pos,key,r=3.1,h=3.4,off=[0,0,0],k=1){const m=G(parent,pos),o=G(m);const O=(x,y,z)=>[off[0]+x,off[1]+y*k,off[2]+z];if(axis==='x')o.rotation.z=-Math.PI/2;else if(axis==='z')o.rotation.x=Math.PI/2;
+ const st=part(d,'g_stator',O(0,0,0),o);add(st,cylY(r*.42,h*.9,24),M.anod);for(let i=0;i<12;i++){const a=i*Math.PI/6,t=add(st,RB(r*.3,h*.72,r*.34,.15),M.copper,null,[Math.cos(a)*r*.6,0,Math.sin(a)*r*.6]);t.rotation.y=-a;}
+ add(st,cylY(r*1.02,h*.18,32),M.anod,null,[0,-h*.45,0]);
+ const ro=part(d,'g_rotor',O(0,h*2.2,0),o);add(ro,cylY(r,h*.82,40,r,true),M.carbon,null,[0,.05*h,0]);for(let i=0;i<14;i++){const a=i*Math.PI/7,mg=add(ro,BX(r*.32,h*.6,r*.12),i%2?M.magN:M.magS,null,[Math.cos(a)*r*.88,0,Math.sin(a)*r*.88]);mg.rotation.y=-a+Math.PI/2;}
+ add(ro,cylY(r*1.01,h*.14,40),M.carbon,null,[0,h*.46,0]);
+ const cp=part(d,key,O(0,h*3.8,0),o);add(cp,cylY(r*1.03,h*.12,40),M.anod,null,[0,h*.55,0]);add(cp,new THREE.TorusGeometry(r*.98,.14,8,40),M.red,null,[0,h*.6,0],[Math.PI/2,0,0]);
+ const en=part(d,'g_enc',O(0,-h*2,0),o);add(en,cylY(r*.7,.25,24),M.pcb,null,[0,-h*.62,0]);add(en,BX(r*.35,.3,r*.35),M.chip,null,[0,-h*.5,0]);
+ return {m,o,ro};}
+/* --- gimbal --- */
+const gd=dev('gimbal');const gRoot=G(gd.g),handG=G(gRoot,[0,100,0]);
+{const hs=SM({color:0x1c1c1e,roughness:.85,bumpMap:knurlT,bumpScale:.1});
+ const hf=part(gd,'g_handle',[0,0,-9],handG);add(hf,new THREE.CylinderGeometry(2.6,2.3,20,32,1,true,Math.PI/2,Math.PI),hs,null,[0,10,0]).material.side=THREE.DoubleSide;
+ const hb=part(gd,'g_handle',[0,0,9],handG);add(hb,new THREE.CylinderGeometry(2.6,2.3,20,32,1,true,-Math.PI/2,Math.PI),hs,null,[0,10,0]);
+ const hc=part(gd,'g_handle',[0,-8,0],handG);add(hc,cylY(2.4,1.4,32),M.anod,null,[0,.4,0]);add(hc,cylY(.6,1.6,12),M.metal,null,[0,-.8,0]);
+ add(handG,cylY(2.8,1.2,32),M.anod,'g_handle',[0,20,0]);
+ const bt=part(gd,'g_batt',[11,-2,0],handG);[-.95,.95].forEach(x=>{add(bt,cylY(.95,6.8,20),M.batt,null,[x,5.5,-.4]);add(bt,cylY(.95,6.8,20),M.batt,null,[x,13,-.4]);add(bt,cylY(.5,.3,12),M.metal,null,[x,9.2,-.4]);});
+ const pb=part(gd,'g_ctrl',[0,0,12],handG);add(pb,BX(3.2,9,.3),M.pcb,null,[0,13,1.2]);add(pb,BX(1.2,1.2,.4),M.chip,null,[0,14,1.45]);
+ add(pb,RB(3,2.4,.6,.2),M.dark,null,[0,16.5,2.5]);add(pb,new THREE.PlaneGeometry(2.4,1.8),M.screen,null,[0,16.5,2.82]);add(pb,new THREE.SphereGeometry(.75,16,12),M.dark,null,[0,13.6,2.7]);add(pb,cyl(.7,.7,.5,16),M.red,null,[0,11.6,2.65]);
+ add(pb,RB(1.2,3,1.2,.4),M.dark,null,[0,13,-2.8]);}
+const panN=G(handG,[0,20,0]);const mPan=motor(gd,panN,'y',[0,1.8,0],'g_pan',3.1,3.4,[-27,-4,0],1.1);
+{const a=part(gd,'g_arm',[0,2,10],panN);add(a,RB(2.4,2.2,12,.5),M.carbon,null,[0,4,5.6]);add(a,RB(2.4,8.4,2.4,.5),M.carbon,null,[0,8,11]);add(a,new THREE.PlaneGeometry(9,1),M.ruler,null,[1.22,4,5.6],[0,Math.PI/2,0]);add(a,cylX(.9,1.2,16),M.red,null,[1.6,7.5,11]);}
+const rollN=G(panN,[0,10,11]);const mRoll=motor(gd,rollN,'z',[0,0,0],'g_roll',3,3.4,[0,3,-24],.8);
+{const a=part(gd,'g_arm',[6,3,4],rollN);add(a,RB(13,2.4,2.4,.5),M.carbon,null,[6.8,0,-.4]);add(a,RB(2.4,2.4,11,.5),M.carbon,null,[13,0,-5.6]);add(a,new THREE.PlaneGeometry(9,1),M.ruler,null,[6.8,1.22,-.4],[-Math.PI/2,0,0]);add(a,cyl(.9,.9,1.2,16),M.red,null,[13,1.6,-4]);}
+const tiltN=G(rollN,[0,0,-11]);const mTilt=motor(gd,tiltN,'x',[13,0,0],'g_tilt',3,3.2,[0,6,0],.8);
+{const pl=part(gd,'g_plate',[0,14,0],tiltN);add(pl,RB(15,1.1,7,.3),M.alu,null,[1,-4.7,0]);add(pl,RB(1.8,6,3.6,.4),M.alu,null,[10.4,-2.4,0]);add(pl,new THREE.PlaneGeometry(12,1),M.ruler,null,[1,-4.1,3.51]);add(pl,BX(1.4,1.6,4),M.red,null,[-6,-4.6,0]);
+ const im=part(gd,'g_imu',[12,16,0],tiltN);add(im,BX(4,.3,3),M.pcb,null,[4,-5.4,0]);add(im,BX(1.2,.4,1.2),M.chip,null,[4,-5.2,0]);}
+const gc=makeCam(part(gd,'cam',[0,26,-4],tiltN));
+/* --- tripod --- */
+const td=dev('tripod');const tRoot=G(td.g),legs=[],tTop=G(tRoot);
+for(let i=0;i<3;i++){const az=Math.PI/2+i*2*Math.PI/3,lg=part(td,'t_leg',[Math.cos(az)*16,0,Math.sin(az)*16],tRoot);lg.userData.az=az;
+ add(lg,cylY(1.9,52,20),M.carbon,null,[0,-27,0]);add(lg,RB(4,4,4,.6),M.anod,null,[0,-1.5,0]);
+ const mid=add(lg,cylY(1.45,1,20),M.carbon,null,[0,0,0]),low=add(lg,cylY(1.05,1,20),M.alu,null,[0,0,0]);
+ const l1=add(lg,RB(4.6,3.4,4.6,.6),M.dark,'t_lock',[0,-53,0]),l2=add(lg,RB(3.8,3,3.8,.6),M.dark,'t_lock',[0,0,0]);[l1,l2].forEach(l=>add(l,BX(1,2.4,2),M.red,null,[2.4,0,0]));
+ const ft=G(lg,null,'t_feet');add(ft,cylY(1.8,3.4,20,2.6),M.rubber,null,[0,0,0]);add(ft,new THREE.ConeGeometry(.6,2.4,12),M.metal,null,[0,-2.6,0],[Math.PI,0,0]);legs.push({lg,mid,low,l2,ft});}
+const sprd=part(td,'t_spread',[0,0,0],tRoot),spArms=[0,1,2].map(()=>add(sprd,BX(1,1,1),M.anod));add(sprd,cylY(3,2,20),M.anod,null,[0,2.4,0]);
+const spider=part(td,'t_spider',[0,0,0],tTop);add(spider,cylY(7,5,32,5.5),M.anod,null,[0,0,0]);add(spider,cylY(5.6,1,32,5.6,true),M.metal,null,[0,2.7,0]);
+const col=part(td,'t_column',[0,-12,0],tTop);add(col,cylY(1.9,16,24),M.alu,null,[0,-6,0]);add(col,cylY(.5,10,12),M.metal,null,[0,-14,0]);add(col,cylY(1.6,2,16),M.red,null,[0,-19,0]);
+const bowl=part(td,'t_bubble',[0,6,0],tTop);add(bowl,new THREE.SphereGeometry(5,32,16,0,Math.PI*2,Math.PI/2,Math.PI/2),M.anod,null,[0,7,0]);add(bowl,cylY(5.2,1,32),M.anod,null,[0,7,0]);add(bowl,new THREE.CircleGeometry(.9,16),M.bubble,null,[3.4,7.52,0],[-Math.PI/2,0,0]);
+const tHead=G(tTop,[0,8,0]);const tPan=G(tHead,[0,0,0]);
+const drag=part(td,'t_drag',[0,4,0],tPan);for(let i=0;i<5;i++)add(drag,cylY(3.6,.35,32),i%2?M.oil:M.metal,null,[0,.6+i*.45,0]);
+const pShell=part(td,'t_head',[0,10,0],tPan);add(pShell,cylY(4.8,3.2,40,4.8,true),M.anod,null,[0,1.6,0]);add(pShell,cylY(4.8,.4,40),M.anod,null,[0,3.3,0]);add(pShell,cylX(1,2.2,16),M.red,null,[5.4,1.6,0]);
+const tTilt=G(tPan,[0,7.4,0]);
+const spr=part(td,'t_spring',[0,14,0],tTilt);{const pts=[];for(let i=0;i<=160;i++){const a=i/160*Math.PI*2*9;pts.push(new THREE.Vector3(-3.4+i/160*6.8,Math.cos(a)*1.3,Math.sin(a)*1.3));}add(spr,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),320,.18,6),M.spring);add(spr,cylX(.4,8,12),M.metal);}
+const tShell=part(td,'t_head',[0,22,0],tTilt);add(tShell,RB(10,6.6,9.4,1.4),M.anod,null,[0,0,0]);[-1,1].forEach(s=>{add(tShell,cylX(1.6,1.2,24),s>0?M.red:M.dark,null,[s*5.6,0,0]);add(tShell,cylX(.9,1,16),M.metal,null,[s*6.5,0,0]);});
+const tBar=G(tTilt,[0,0,4.7],'t_panbar');tBar.rotation.x=.42;add(tBar,cyl(2,2,1.6,24),M.dark,null,[0,0,.6]);add(tBar,cyl(.8,.8,42,16),M.metal,null,[0,0,21]);add(tBar,cyl(1.35,1.35,13,20),M.rubber,null,[0,0,38]);
+const tPl=part(td,'t_plate',[0,30,0],tTilt);add(tPl,RB(9,1.3,13,.3),M.alu,null,[0,3.9,0]);add(tPl,BX(2,1,3),M.red,null,[5,3.9,3]);add(tPl,new THREE.PlaneGeometry(11,1),M.ruler,null,[4.52,3.9,0],[0,Math.PI/2,0]);
+const tc=makeCam(part(td,'cam',[0,40,0],tTilt));tc.g.position.y=8.8;
+/* --- slider --- */
+const sd=dev('slider');const sRoot=G(sd.g);
+const rail=part(sd,'s_rail',[0,0,0],sRoot);[-3.2,3.2].forEach(z=>add(rail,cylX(1.15,92,28),M.alu,null,[0,95,z]));
+[-47,47].forEach(x=>{add(rail,RB(4.4,7,12,.8),M.anod,null,[x,95,0]);});add(rail,new THREE.CircleGeometry(.8,16),M.bubble,null,[47,98.55,4],[-Math.PI/2,0,0]);
+const beltG=part(sd,'s_belt',[0,0,8],sRoot);const beltTop=add(beltG,BX(90,.25,1),M.belt,null,[0,97,0]),beltBot=add(beltG,BX(90,.25,1),M.belt,null,[0,93.4,0]);
+const pulleys=[-45,45].map(x=>{const p=G(beltG,[x,95.2,0]);add(p,cyl(1.8,1.8,1.4,24),M.metal);for(let i=0;i<16;i++){const a=i*Math.PI/8;add(p,BX(.3,.3,1.4),M.metal,null,[Math.cos(a)*1.9,Math.sin(a)*1.9,0]).rotation.z=a;}return p;});
+const crank=part(sd,'s_crank',[-10,0,0],sRoot);add(crank,RB(4.4,4.4,4.4,.5),M.dark,null,[-51.6,95,0]);add(crank,new THREE.PlaneGeometry(3.6,3.6),M.pcb,null,[-51.6,95,2.22]);const hw=G(crank,[-54.2,95,0]);add(hw,cylX(3.6,1,32),M.red);add(hw,cylX(.5,4,12),M.metal,null,[-1.8,2.6,0]);
+add(crank,tube([[-51.6,92.8,0],[-52,88,2],[-50,82,6],[-46,80,6]],.3,20,6),M.dark);
+const sLeg=part(sd,'s_leg',[0,-10,0],sRoot);[-47,47].forEach(x=>[-1,1].forEach(s=>{rod(sLeg,[x,92,s*4],[x+Math.sign(x)*4,1.5,s*12],1.05,M.carbon);add(sLeg,cylY(1.9,2.6,16,2.4),M.rubber,null,[x+Math.sign(x)*4,1.3,s*12]);add(sLeg,RB(2.8,3,2.8,.5),M.dark,null,[x+Math.sign(x)*2,48,s*8]);}));
+const car=part(sd,'s_car',[0,12,0],sRoot);add(car,RB(13,1.8,11,.6),M.carbon,null,[0,98.4,0]);add(car,BX(3,1.4,1.2),M.red,null,[0,97.2,-5.7]);
+const bear=part(sd,'s_bear',[0,5,0],car);const wheels=[];[-4.5,4.5].forEach(x=>[-1,1].forEach(s=>{const w=add(bear,new THREE.TorusGeometry(.75,.42,10,20),M.metal,null,[x,96.8,s*3.2+s*.05]);w.rotation.x=s*.6;wheels.push(w);add(bear,BX(2,1.4,1.4),M.anod,null,[x,97.6,s*3.2]);}));
+const sPan=G(car,[0,99.3,0]);add(sPan,cylY(3.4,2.4,32),M.anod,'s_car',[0,1.2,0]);add(sPan,cylX(.7,1.6,12),M.red,'s_car',[3.8,1.2,0]);const sTilt=G(sPan,[0,4.4,0]);add(sTilt,RB(6.4,4,6.4,1),M.anod,'s_car',[0,0,0]);add(sTilt,RB(8,1.1,11,.3),M.alu,'s_car',[0,2.5,0]);
+const sc=makeCam(sTilt);sc.g.position.y=7.1;
+/* --- dolly --- */
+const dd=dev('dolly');const dRoot=G(dd.g);
+{const tr=part(dd,'d_track',[0,-4,0],dRoot);[-25,25].forEach(x=>{add(tr,cyl(1.5,1.5,310,20),M.alu,null,[x,5.5,-10]);[-60,40].forEach(z=>add(tr,cyl(1.9,1.9,6,20),M.anod,null,[x,5.5,z]));[138,-158].forEach(z=>add(tr,RB(5,6,3,.6),M.red,null,[x,5,z]));});
+ for(let z=130;z>=-150;z-=28){add(tr,RB(64,3,7,.4),M.wood,null,[0,1.5,z]);[-25,25].forEach(x=>add(tr,BX(5,2,5),M.anod,null,[x,3.6,z]));}}
+const cart=G(dRoot,[0,0,80]);const dWheels=[];
+{const p=part(dd,'d_cart',[0,22,0],cart);add(p,RB(72,3.6,64,1.2),SM({color:0x5a4030,roughness:.6,bumpMap:noiseT,bumpScale:.02}),null,[0,14.2,0]);add(p,RB(74,2.6,66,1),M.anod,null,[0,12,0]);
+ [-1,1].forEach(s=>add(p,RB(4,1.6,66,.6),M.red,null,[s*35,15,0]));
+ const w=part(dd,'d_wheel',[0,4,0],cart);[-25,25].forEach(x=>[-24,24].forEach(z=>{add(w,RB(9,5,12,1),M.anod,null,[x,10,z]);[-1,1].forEach(s=>[-3.4,3.4].forEach(dz=>{const wh=G(w,[x+s*2.2,6.2,z+dz]);wh.rotation.z=s*.7;add(wh,cylX(1.8,1.4,20),M.rubber);add(wh,cylX(.6,1.6,12),M.metal);dWheels.push(wh);}));}));
+ const r=part(dd,'d_riser',[0,30,0],cart);add(r,cylY(4.6,50,32),M.anod,null,[0,41,0]);add(r,cylY(3.5,46,32),M.alu,null,[0,85,0]);add(r,cylY(8,3,32),M.dark,null,[0,17.4,0]);add(r,cylY(5.4,3,32),M.dark,null,[0,66,0]);add(r,cylX(3,1,24),M.red,null,[6,60,0]);add(r,cylX(.5,6,12),M.metal,null,[9,62,0]);
+ const h=part(dd,'d_handle',[0,0,22],cart);rod(h,[-24,16,30],[-24,80,34],1.4,M.metal);rod(h,[24,16,30],[24,80,34],1.4,M.metal);add(h,cylX(1.8,50,20),M.rubber,null,[0,80,34]);
+ add(h,RB(30,4,24,2),SM({color:0x2b2f38,roughness:.9}),null,[0,46,10]);rod(h,[0,16.5,10],[0,44,10],1.6,M.metal);}
+const dPan=G(cart,[0,108,0]);add(dPan,cylY(5,3,32),M.anod,'d_riser',[0,1.5,0]);const dTilt=G(dPan,[0,7,0]);add(dTilt,RB(9.4,6.4,9.4,1.4),M.anod,'d_riser',[0,0,0]);add(dTilt,RB(9,1.2,13,.3),M.alu,'d_riser',[0,3.8,0]);
+const dc=makeCam(dTilt);dc.g.position.y=8.7;
+/* --- jib --- */
+const jd=dev('jib');const jRoot=G(jd.g,[0,0,120]);
+{const b=part(jd,'j_base',[0,-6,0],jRoot);for(let i=0;i<3;i++){const az=Math.PI/2+i*2*Math.PI/3,d=[Math.cos(az)*60,0,Math.sin(az)*60];rod(b,[0,108,0],[d[0],2,d[2]],2.4,M.anod);add(b,cylY(3.4,4,16,4),M.rubber,null,[d[0],2,d[2]]);rod(b,[0,40,0],[d[0]*.62,38,d[2]*.62],1,M.alu);}
+ add(b,cylY(8,7,32),M.anod,null,[0,110,0]);add(b,cylY(3.4,24,24),M.alu,null,[0,124,0]);add(b,new THREE.CircleGeometry(1,16),M.bubble,null,[0,113.6,6],[-Math.PI/2,0,0]);add(b,cylY(2,4,16),M.anod,null,[0,40,0]);}
+const swing=G(jRoot,[0,137,0]);
+const brg=part(jd,'j_bearing',[0,6,0],swing);add(brg,new THREE.TorusGeometry(4.2,.6,10,40),M.metal,null,[0,0,0],[Math.PI/2,0,0]);for(let i=0;i<14;i++){const a=i*Math.PI/7;add(brg,new THREE.SphereGeometry(.55,10,8),M.metal,null,[Math.cos(a)*4.2,0,Math.sin(a)*4.2]);}
+const pv=part(jd,'j_pivot',[0,16,0],swing);add(pv,RB(11,10,12,1.6),M.anod,null,[0,5,0]);add(pv,cylX(1.8,16,20),M.metal,null,[0,7,0]);[-1,1].forEach(s=>add(pv,cylX(2.6,1,24),M.red,null,[s*6.5,7,0]));
+const boomN=G(swing,[0,7,0]);
+{const a=part(jd,'j_arm',[0,26,0],boomN);const T=[[0,2.6],[-2.4,-1.8],[2.4,-1.8]];T.forEach(([x,y])=>add(a,cyl(.85,.85,286,12),M.alu,null,[x,y,-57]));
+ for(let z=84;z>-196;z-=20){for(let k=0;k<3;k++){const p1=T[k],p2=T[(k+1)%3];rod(a,[p1[0],p1[1],z],[p2[0],p2[1],z-20],.32,M.alu);}}
+ add(a,RB(8,8,10,1.2),M.anod,null,[0,0,-200]);add(a,RB(8,8,8,1.2),M.anod,null,[0,0,84]);
+ const rd=part(jd,'j_rod',[0,42,0],boomN);add(rd,cyl(.6,.6,286,12),M.metal,null,[0,10,-57]);rod(rd,[0,0,86],[0,10,86],.6,M.metal);
+ const cw=part(jd,'j_cw',[0,0,30],boomN);add(cw,cyl(1,1,30,16),M.metal,null,[0,0,96]);[92,96,100].forEach(z=>add(cw,cyl(10,10,3.4,32),SM({color:0x2b2c30,metalness:.6,roughness:.45}),null,[0,0,z]));add(cw,cyl(2,2,2,16),M.red,null,[0,0,103]);
+ add(a,tube([[0,-3.6,-196],[0,-4.6,-120],[0,-4.6,0],[0,-4.4,70],[0,-12,90],[0,-40,96],[0,-90,92]],.35,60,6),SM({color:0x111214,roughness:.5}));}
+const jHeadN=G(boomN,[0,0,-200]);const jh=part(jd,'j_head',[0,10,12],jHeadN);add(jh,RB(3.4,18,3.4,.6),M.anod,null,[0,-8,0]);add(jh,RB(12,1.4,10,.4),M.alu,null,[0,-17,0]);add(jh,cylX(1.4,4,16),M.red,null,[2.6,-14,0]);
+const jTilt=G(jHeadN,[0,-22.5,0]);const jc=makeCam(jTilt);
+const CAMS={gimbal:gc,tripod:tc,slider:sc,dolly:dc,jib:jc};
+scene.traverse(o=>{const m=o.material;if(m&&m.isMeshStandardMaterial&&!m.userData.envSet){m.envMapIntensity=m.metalness>.6?.55:.16;m.userData.envSet=1;}});
+
+/* ===== label ===== */
+const A=(p,pos)=>{const o=new THREE.Object3D();o.position.set(...pos);p.add(o);return o;};
+const fp=(d,key,i=0)=>D[d].parts.filter(g=>g.userData.part===key)[i];
+const isD=d=>()=>S.dev===d&&D[d].c>.95,ex=()=>st.exp.c>.5,isDx=d=>()=>isD(d)()&&ex(),isDn=d=>()=>isD(d)()&&!ex();
+const L=[
+ ['g_handle','Handle',A(fp('gimbal','g_handle'),[-3.4,8,0]),isD('gimbal')],['g_ctrl','Tombol & joystick',A(fp('gimbal','g_ctrl'),[0,17.8,2.6]),isD('gimbal')],['g_batt','Baterai',A(fp('gimbal','g_batt'),[0,17,0]),isDx('gimbal')],
+ ['g_pan','Motor pan',A(fp('gimbal','g_pan',0),[0,2.6,0]),isD('gimbal')],['g_roll','Motor roll',A(fp('gimbal','g_roll',0),[0,2.3,3.4]),isD('gimbal')],['g_tilt','Motor tilt',A(fp('gimbal','g_tilt',0),[0,2.3,3.4]),isD('gimbal')],
+ ['g_stator','Stator (kumparan)',A(fp('gimbal','g_stator',0),[-3.6,0,0]),isDx('gimbal')],['g_rotor','Rotor + magnet',A(fp('gimbal','g_rotor',0),[-3.6,1,0]),isDx('gimbal')],['g_enc','Encoder',A(fp('gimbal','g_enc',0),[-2.6,-2,0]),isDx('gimbal')],
+ ['g_arm','Lengan + skala',A(fp('gimbal','g_arm',1),[6.8,2,0]),isDx('gimbal')],['g_plate','Plat kamera',A(fp('gimbal','g_plate'),[-6,-4,0]),isDx('gimbal')],['g_imu','Sensor IMU',A(fp('gimbal','g_imu'),[4,-5,0]),isDx('gimbal')],
+ ['t_head','Fluid head',A(tShell,[0,3.6,0]),isD('tripod')],['t_panbar','Pan bar',A(tBar,[0,1.6,38]),isD('tripod')],['t_drag','Cakram drag + fluida',A(drag,[7,1.6,0]),isDx('tripod')],['t_spring','Pegas counterbalance',A(spr,[0,1.8,0]),isDx('tripod')],
+ ['t_bubble','Bowl + bubble',A(bowl,[-7,7,0]),isDx('tripod')],['t_spider','Spider',A(spider,[0,2,-7]),isDx('tripod')],['t_column','Center column',A(col,[2,-8,0]),isDx('tripod')],['t_plate','Quick release',A(tPl,[0,4.6,6.6]),isDx('tripod')],
+ ['t_leg','Kaki 3 bagian',A(legs[0].lg,[0,-30,0]),isD('tripod')],['t_lock','Pengunci',A(legs[1].lg,[0,-53,0]),isD('tripod')],['t_feet','Kaki karet + paku',A(legs[2].ft,[0,2,0]),isD('tripod')],['t_spread','Spreader',A(sprd,[0,4,0]),isD('tripod')],
+ ['s_rail','Rel',A(rail,[28,97,0]),isD('slider')],['s_car','Carriage',A(car,[0,101,6]),isD('slider')],['s_crank','Motor / engkol',A(crank,[-52,98,0]),isD('slider')],['s_leg','Kaki',A(sLeg,[49,50,8]),isD('slider')],
+ ['s_belt','Sabuk + pulley',A(beltG,[30,97.4,0]),isDx('slider')],['s_bear','Roda bearing',A(bear,[4.5,97.6,0]),isDx('slider')],
+ ['d_track','Rel (track)',A(fp('dolly','d_track'),[25,7,-120]),isD('dolly')],['d_cart','Platform',A(fp('dolly','d_cart'),[34,16,-20]),isD('dolly')],['d_wheel','Roda penjepit rel',A(fp('dolly','d_wheel'),[-25,13,-24]),isD('dolly')],
+ ['d_riser','Riser + engkol',A(fp('dolly','d_riser'),[5,70,0]),isD('dolly')],['d_handle','Gagang & kursi',A(fp('dolly','d_handle'),[0,82,34]),isD('dolly')],
+ ['j_arm','Lengan rangka',A(fp('jib','j_arm'),[0,3,-120]),isD('jib')],['j_cw','Pemberat',A(fp('jib','j_cw'),[0,11,96]),isD('jib')],['j_pivot','Pivot',A(pv,[0,11,0]),isD('jib')],['j_bearing','Bearing putar',A(brg,[4.5,1,0]),isDx('jib')],
+ ['j_base','Tripod jib',A(fp('jib','j_base'),[0,70,-30]),isD('jib')],['j_rod','Batang paralel',A(fp('jib','j_rod'),[0,11,-30]),isD('jib')],['j_head','Kepala kamera',A(jh,[6,-6,0]),isD('jib')],
+ ['subject','Subjek',A(subj,[0,136,0]),()=>true]];
+for(const d in CAMS)L.push(['cam','Kamera',A(CAMS[d].g,[0,6.2,0]),isD(d)]);
+const lw=$('#labels');L.forEach(l=>{const b=document.createElement('button');b.className='lbl';b.textContent=l[1];b.addEventListener('click',()=>show(l[0]));lw.appendChild(b);l.push(b);});
+$('#showLbl').addEventListener('change',e=>lw.style.display=e.target.checked?'':'none');
+
+/* ===== tampilan ===== */
+const VW={gimbal:{u:[[58,150,66],[2,126,0]],d:[[28,136,26],[2,126,0]],e:[[30,150,165],[-6,132,0]]},tripod:{u:[[150,165,195],[0,95,0]],d:[[40,165,46],[0,140,0]],e:[[160,190,215],[0,128,0]]},
+ slider:{u:[[55,130,120],[0,100,0]],d:[[30,124,40],[0,106,0]],e:[[60,140,125],[0,106,0]]},dolly:{u:[[250,190,300],[0,75,10]],d:[[80,150,150],[0,100,70]],e:[[220,200,240],[0,80,0]]},
+ jib:{u:[[400,250,360],[0,120,-20]],d:[[70,170,-20],[0,150,-70]],e:[[410,280,380],[0,140,0]]}};
+let fly=null;
+function viewOf(v){const w=VW[S.dev],c=CAMS[S.dev].g;if(v==='utama')return S.exp?w.e:w.u;if(v==='dekat')return w.d;
+ if(v==='adegan')return [[360,280,250],[0,90,-200]];if(v==='operator'){c.updateMatrixWorld(true);const p=new THREE.Vector3();c.getWorldPosition(p);const q=new THREE.Vector3(0,0,1).applyQuaternion(c.getWorldQuaternion(new THREE.Quaternion()));
+  return [[p.x+q.x*70+18,p.y+28,p.z+q.z*70],[p.x-q.x*60,p.y-6,p.z-q.z*60]];}return w.u;}
+function go(v){const p=viewOf(v);fly={a:cam.position.clone(),b:new THREE.Vector3(...p[0]),ta:ctl.target.clone(),tb:new THREE.Vector3(...p[1]),t0:performance.now()};}
+ctl.addEventListener('start',()=>fly=null);
+$$('[data-v]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
+const st={exp:{c:0,t:0,r:1.1}};
+hook={dev:()=>{},go:v=>{st.exp.t=S.exp;go(v);}};
+
+/* ===== klik bagian ===== */
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let down=null;
+cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+cv.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){const b=v3d.getBoundingClientRect();
+ ptr.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(ptr,cam);
+ for(const h of ray.intersectObjects([D[S.dev].g,subj,chair,xm],true)){let vis=true,o=h.object;for(let q=o;q;q=q.parent)if(!q.visible){vis=false;break;}if(!vis)continue;while(o&&!o.userData.part)o=o.parent;if(o){show(o.userData.part);break;}}}down=null;});
+
+function size(){const w=stage.clientWidth,h=stage.clientHeight;Rd.setSize(w,h,false);const vw=v3d.clientWidth||w,vh=v3d.clientHeight||h;cam.aspect=vw/vh;cam.fov=vw<600?44:36;cam.updateProjectionMatrix();}
+const ro=new ResizeObserver(size);ro.observe(stage);ro.observe(v3d);size();$('#loading').remove();
+
+const cl=x=>Math.max(0,Math.min(1,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)},R=Math.PI/180;
+const v3=new THREE.Vector3(),bg=new THREE.Color(0x0e0f12);let prev=performance.now()/1000,lastCarX=0,lastPan=0;
+function shake(t,s){return{y:s*(2.2*Math.sin(t*2.1)+1.3*Math.sin(t*5.3+1)+.6*Math.sin(t*11.7)),p:s*(1.8*Math.sin(t*2.7+2)+1.1*Math.sin(t*6.1)+.5*Math.sin(t*13.3)),r:s*(1.6*Math.sin(t*1.9+.5)+.9*Math.sin(t*7.7)),
+ x:s*(.8*Math.sin(t*1.7)+.4*Math.sin(t*4.3)),yy:s*(1.2*Math.abs(Math.sin(t*3.6))+.4*Math.sin(t*9))};}
+const tmpA=new THREE.Vector3(),tmpB=new THREE.Vector3();
+function frame(){
+ const now=performance.now()/1000,dt=Math.min(.05,now-prev);prev=now;
+ st.exp.t=S.exp;{const s=st.exp,d=s.t-s.c;s.c+=Math.sign(d)*Math.min(Math.abs(d),dt*s.r);}
+ for(const k in D){const d=D[k],t=k===S.dev?1:0;d.c+=Math.sign(t-d.c)*Math.min(Math.abs(t-d.c),dt*3);d.g.visible=d.c>.01;d.g.scale.setScalar(.15+.85*sm(d.c));}
+ const e=sm(st.exp.c);D[S.dev].parts.forEach(g=>g.position.copy(g.userData.base).addScaledVector(g.userData.ex,e));
+ /* gimbal: motor melawan goyangan tangan */
+ {const V=S.v.gimbal,sk=shake(now,V.shake?1:0);gRoot.position.set(0,0,-120*(V.walk||0));
+  handG.position.set(sk.x*1.5,100+sk.yy*1.5,0);handG.rotation.set(sk.p*R*3,sk.y*R*3,sk.r*R*3,'YXZ');
+  const c=V.stab?1:0,py=V.pan*R-c*sk.y*R*3,rz=V.roll*R-c*sk.r*R*3,tx=V.tilt*R-c*sk.p*R*3;panN.rotation.y=py;rollN.rotation.z=rz;tiltN.rotation.x=tx;
+  mPan.ro.rotation.y=py*3;mRoll.ro.rotation.y=-rz*3;mTilt.ro.rotation.y=tx*3;}
+ /* tripod: kaki teleskopik dan spreader mengikuti tinggi */
+ {const V=S.v.tripod,A0=V.h-25.8,sp=22*R;tTop.position.y=A0;
+  legs.forEach(({lg,mid,low,l2,ft},i)=>{const az=lg.userData.az;lg.position.set(0,A0-2,0).addScaledVector(lg.userData.ex,e);const d=new THREE.Vector3(Math.sin(sp)*Math.cos(az),-Math.cos(sp),Math.sin(sp)*Math.sin(az));lg.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),d);
+   const Lg=(A0-2)/Math.cos(sp)-2,rem=Math.max(10,Lg-52),mL=rem*.55+6,lL=rem*.45+6;mid.scale.y=mL;mid.position.y=-50-mL/2;l2.position.y=-50-mL+1;low.scale.y=lL;low.position.y=-Lg+lL/2;ft.position.y=-Lg;
+   tmpA.set(0,A0-2,0).addScaledVector(d,Lg*.97);tmpA.y=3;const arm=spArms[i];tmpB.set(0,3,0);const dv=tmpA.clone().sub(tmpB);arm.scale.set(1.4,1,dv.length());arm.position.copy(tmpB).addScaledVector(dv,.5);arm.lookAt(tmpA.x,tmpA.y+sprd.position.y,tmpA.z);});
+  tPan.rotation.y=V.pan*R;drag.children.forEach((c,i)=>c.rotation.y=-V.pan*R*(i%2?.5:1));tTilt.rotation.x=V.tilt*R;spr.children[0].scale.x=1-Math.abs(V.tilt)/220;}
+ /* slider: sabuk, pulley, roda ikut bergerak */
+ {const V=S.v.slider;car.position.set(V.x,0,0).addScaledVector(car.userData.ex,e);const pan=V.lock?Math.atan2(V.x,330):V.pan*R;sPan.rotation.y=pan;sTilt.rotation.x=-2*R;
+  beltT.offset.x=-V.x/90*24*.25;pulleys.forEach(p=>p.rotation.z=-V.x/1.9);wheels.forEach(w=>w.rotation.z=V.x/.75);hw.rotation.x=-V.x/1.9;}
+ /* dolly */
+ {const V=S.v.dolly;cart.position.z=V.z;dWheels.forEach(w=>w.rotation.x=-V.z/1.8);dPan.rotation.y=V.pan*R;dTilt.rotation.x=-3*R;}
+ /* jib */
+ {const V=S.v.jib;swing.rotation.y=V.swing*R;boomN.rotation.x=V.boom*R;jHeadN.rotation.x=-V.boom*R;jTilt.rotation.x=V.tilt*R;}
+ if(fly){let k=Math.min(1,(performance.now()-fly.t0)/1100);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cam.position.lerpVectors(fly.a,fly.b,k);ctl.target.lerpVectors(fly.ta,fly.tb,k);if(k>=1)fly=null;}
+ ctl.autoRotate=splashOn;ctl.autoRotateSpeed=1.0;ctl.update();
+ const W=cv.clientWidth,H=cv.clientHeight,cr=cv.getBoundingClientRect(),vr=v3d.getBoundingClientRect(),vx=vr.left-cr.left,vy=vr.top-cr.top,vw=vr.width,vh=vr.height;
+ Rd.setScissorTest(true);Rd.setScissor(0,0,W,H);Rd.clear();Rd.setScissor(vx,H-vy-vh,vw,vh);Rd.setViewport(vx,H-vy-vh,vw,vh);Rd.render(scene,cam);Rd.setScissorTest(false);
+ const pr=pipEl.getBoundingClientRect(),pc=$('#pipc'),pw=pc.clientWidth,ph=pc.clientHeight,vc=CAMS[S.dev].vc;
+ if(pw>20&&ph>20){if(pc.width!==Math.round(pw*pR.getPixelRatio())||pc.height!==Math.round(ph*pR.getPixelRatio()))pR.setSize(pw,ph,false);vc.aspect=pw/ph;vc.updateProjectionMatrix();pR.render(scene,vc);}
+ const big=pipEl.classList.contains('big');
+ if(lw.style.display!=='none'){for(const l of L){const el=l[4];if(!l[3]()){el.style.visibility='hidden';continue;}
+   l[2].getWorldPosition(v3);v3.project(cam);if(v3.z>1||Math.abs(v3.x)>1.1||Math.abs(v3.y)>1.1){el.style.visibility='hidden';continue;}
+   const x=vx+(v3.x+1)/2*vw,y=vy+(1-v3.y)/2*vh;if(x<vx||x>vx+vw||y<vy+20||y>vy+vh||(big&&x+cr.left>pr.left&&x+cr.left<pr.right&&y+cr.top>pr.top-20&&y+cr.top<pr.bottom)){el.style.visibility='hidden';continue;}
+   el.style.visibility='visible';el.style.left=x+'px';el.style.top=y+'px';el.classList.toggle('on',sel===l[0]);}}
+ requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+}
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+BELAJAR ALAT GERAK KAMERA — versi offline
+SMK Negeri 7 Surakarta · Dikembangkan oleh Noves Hendiansa
+
+ISI FOLDER
+  index.html          halaman utama (semua kode, gaya, musik dan efek suara ada di dalamnya)
+  logo.png            logo sekolah
+  lib/                pustaka 3D three.js r147 (4 file .js)
+  fonts/              font Archivo (archivo.css + 3 file .woff2)
+  SIAPKAN-OFFLINE-mac.command / SIAPKAN-OFFLINE-windows.bat
+
+LANGKAH 1 — SUDAH LENGKAP
+  Folder lib (pustaka 3D three.js r147) sudah terisi. File SIAPKAN-OFFLINE hanya dipakai
+  bila ingin mengunduh font Archivo; tanpa font itu halaman memakai font sistem.
+
+LANGKAH 2 — PAKAI DI PID / LAPTOP TANPA INTERNET
+  Salin seluruh folder ke PID (flashdisk), lalu buka index.html dengan Chrome atau Edge.
+
+LANGKAH 3 — UPLOAD KE HOSTING
+  Upload SELURUH isi folder (index.html, logo.png, lib/, fonts/) ke satu folder di hosting,
+  misalnya public_html/alat-gerak-kamera/ di cPanel, atau ke GitHub Pages / Netlify.
+  Tidak perlu database atau PHP. File SIAPKAN-OFFLINE dan BACA-SAYA tidak perlu di-upload.
+  Alamat contoh: https://namasekolah.sch.id/alat-gerak-kamera/
+
+CATATAN
+  - Bila folder lib masih kosong tetapi ada internet, halaman otomatis memakai pustaka dari CDN.
+  - Musik dan efek suara dibuat langsung oleh browser, tidak ada file audio.
+  - Pilihan Musik/Efek suara nyala-mati disimpan di browser masing-masing perangkat.
